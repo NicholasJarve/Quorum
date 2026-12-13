@@ -71,15 +71,18 @@ export function predictAll(D, state, slots) {
   return pred;
 }
 
-// Human-readable reason a person's probability is lowered in a slot.
+// Plain-English reason behind a person's chance in a slot.
 export function reason(D, r) {
-  if (r.answer === "no") return r.locked ? `has ${r.conflict.title} (${r.conflict.category})` : "marked this time unavailable";
-  if (r.conflict) return `has ${r.conflict.title} (${r.conflict.category})`;
-  if (!r.imported) return "hasn't connected a calendar, so this is a timing-only estimate";
-  if (r.features.late_evening) return "late-evening slot";
-  if (r.features.early_morning) return "early-morning slot";
-  if (r.features.back_to_back) return `back-to-back right after another commitment (${r.minutesSince} min gap)`;
-  if (r.features.is_weekend) return "weekend slot";
-  if (r.features.evening) return "evening slot";
-  return "baseline attendance rate";
+  if (r.answer === "no") return r.locked ? `has ${r.conflict.title} (${r.conflict.category})` : "said No to this time";
+  const yes = r.answer === "yes" ? "said Yes" : "";
+  const why = r.conflict ? `has ${r.conflict.title} (${r.conflict.category})`
+    : !r.imported ? "hasn't connected a calendar, so this is based on time of day only"
+    : r.features.late_evening ? "late in the evening"
+    : r.features.early_morning ? "early in the morning"
+    : r.features.back_to_back ? (r.minutesSince ? `only ${r.minutesSince} min after another commitment` : "coming straight from another commitment")
+    : r.features.is_weekend ? "it's the weekend"
+    : r.features.evening ? "evening"
+    : "";
+  if (yes) return why ? `${yes}, though ${why}` : yes;
+  return why || "free, nothing on the calendar";
 }

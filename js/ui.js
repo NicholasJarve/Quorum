@@ -6,7 +6,12 @@ import { SCENARIOS, SOFT_FACTOR, PESSIMISTIC_CUTOFF } from "./decision.js";
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const pct = p => `${Math.round(p * 100)}%`;
+// "a 75%" but "an 80%" / "an 11%" / "an 18%".
+export const an = p => (/^(8|11|18)/.test(String(Math.round(p * 100))) ? "an" : "a");
 const n1 = x => x.toFixed(1);
+// "7.3 of 8" plus the same thing as a share of the group, "91%".
+export const ofN = (v, N) => `${n1(v)} of ${N}`;
+export const share = (v, N) => pct(v / N);
 const name = (D, id) => esc(D.byId[id].name);
 export const slotLabel = c => `${fmtDate(c.date)} · ${fmtTime(c.min)}–${fmtTime(c.end)}`;
 const shortLabel = c => `${DAY_NAMES[c.dow]} ${fmtTime(c.min)}`;
@@ -20,8 +25,9 @@ export function renderHome(D, state, ctx) {
   <section class="hero">
     <div class="eyebrow">TO 301 prototype · predict, then decide</div>
     <h1>Find the meeting time people will actually show up to.</h1>
-    <p class="lead">Quorum pre-fills your availability from your calendar, predicts how likely each person is to attend each slot, and uses an integer program to pick the best time, then tells you why.</p>
+    <p class="lead">Quorum fills in your availability from your calendar, estimates how likely each person is to actually show up at each time, and picks the time the most people will make, then tells you why.</p>
     <a class="btn btn-primary btn-block" href="#/create">Try the demo →</a>
+    <a class="btn btn-ghost btn-block" href="#/guide">How it works, in plain English</a>
   </section>
   <div class="card" style="margin-top:16px">
     <h2>The problem</h2>
@@ -35,8 +41,8 @@ export function renderHome(D, state, ctx) {
     <h2>How Quorum works</h2>
     <ol class="steps">
       <li><b>Mobile-first availability.</b> One big tappable row per half hour, pre-filled from your calendar. No drag grid.</li>
-      <li><b>Predict.</b> A logistic regression estimates P(attend) for every person × slot from the kind of conflict, time of day and back-to-back commitments.</li>
-      <li><b>Decide.</b> An integer program picks the start time that maximizes expected attendance while keeping required people above a threshold. A payoff table (EMV, maximax, maximin) stress-tests the top 3.</li>
+      <li><b>Predict.</b> For every person and every half hour, Quorum estimates the chance they'll actually show up, based on what's on their calendar (a lecture vs. a gym session), the time of day, and whether they're coming straight from something else. <span class="muted">(Logistic regression.)</span></li>
+      <li><b>Decide.</b> It checks every possible start time and picks the one where the most people are expected to come, while making sure must-attend people are very likely to be there. <span class="muted">(Integer program.)</span> It then double-checks that pick against "what if people flake?" scenarios. <span class="muted">(EMV, maximax, maximin.)</span></li>
     </ol>
   </div>
   <div class="callout callout-sim">
@@ -85,7 +91,7 @@ export function renderCreate(D, state, errors = []) {
   </div>
   <div class="card">
     <div class="card-head"><h2>Attendees</h2><span class="muted" style="font-size:.85rem">TO 301 study group</span></div>
-    <p class="muted" style="font-size:.88rem">Required attendees must have P(attend) ≥ the threshold (set on Results) in the chosen slot.</p>
+    <p class="muted" style="font-size:.88rem"><b>Required</b> = must attend. Quorum only recommends times where every required person has at least the minimum chance of making it (80% by default, adjustable on Results).</p>
     ${rows}
   </div>
   <div class="row">
@@ -118,7 +124,7 @@ export function renderSlot(D, r, slot) {
   return `<div class="slot ${cls}" role="button" tabindex="0" data-action="toggle" data-key="${slot.key}" aria-label="${esc(label)}">
       <span class="t">${fmtTime(slot.min)}</span>
       <span class="what">${what}</span>
-      <span class="end">${ans}<span class="pct" title="Predicted P(attend)">${pct(r.p)}</span></span>
+      <span class="end">${ans}<span class="pct" title="Chance this person makes a meeting at this time">${pct(r.p)}</span></span>
     </div>`;
 }
 
@@ -157,8 +163,8 @@ export function renderAvailability(D, state, ctx, ui) {
     </div>
     <hr class="hr">
     <p style="font-size:.9rem;margin-bottom:6px"><b>This replaces the When2Meet drag grid.</b> Tap a row to cycle <b>✓ Yes → ✕ No → no answer</b>. Tap an event name, or long-press a row, for details.</p>
-    <div class="legend"><span class="chip chip-free">Free</span><span class="chip chip-soft">Soft conflict (gym, study, social, club)</span><span class="chip chip-hard">🔒 Hard conflict (class, work, appt.)</span></div>
-    <p class="muted" style="font-size:.82rem;margin:8px 0 0">The % on each row is the predicted P(attend). "Yes" raises it, "No" sets it to 0 (<a href="#/method">rule</a>).</p>
+    <div class="legend"><span class="chip chip-free">Free</span><span class="chip chip-soft">Soft conflict: might skip it (gym, study, social, club)</span><span class="chip chip-hard">🔒 Hard conflict: can't skip (class, work, appt.)</span></div>
+    <p class="muted" style="font-size:.85rem;margin:8px 0 0">The <b>%</b> on each row is <b>this person's chance of making a meeting at that time</b>. Tapping "Yes" raises it, and "No" sets it to 0 (<a href="#/guide/answers">why</a>).</p>
     <label class="row" style="margin-top:10px;min-height:44px;cursor:pointer"><input type="checkbox" data-bind="compare" ${ui.compare ? "checked" : ""} style="width:22px;height:22px;accent-color:var(--accent)"> Compare with a When2Meet-style grid</label>
     <div id="w2m">${ui.compare ? renderW2M(D, state, ctx, viewer) : ""}</div>
   </div>
@@ -183,26 +189,27 @@ export function renderSlotDetail(D, state, personId, slot, r) {
   const f = r.features;
   const featList = Object.entries(f).filter(([, v]) => v).map(([k]) => {
     const meta = D.model.features.find(x => x.name === k);
-    return `<li>${esc(meta.description)} <span class="muted">(${meta.coef >= 0 ? "+" : ""}${meta.coef.toFixed(2)})</span></li>`;
-  }).join("") || "<li>None. Baseline slot (no conflict, midday, weekday)</li>";
-  const rule = r.answer === "no" ? (r.locked ? "Hard conflict from the imported calendar is locked as busy, so P = 0." : "Answered No, so P = 0.")
-    : r.answer === "yes" ? `Answered Yes, so P = P<sub>model</sub> + ${YES_BOOST}·(1 − P<sub>model</sub>) = ${pct(r.p)}.`
-    : "No answer, so P = model prediction.";
+    return `<li>${esc(meta.description)} <span class="muted">(lowers the chance; effect ${meta.coef.toFixed(2)})</span></li>`;
+  }).join("") || "<li>Nothing that lowers the chance: free, midday, weekday</li>";
+  const rule = r.answer === "no" ? (r.locked ? "This is a class, work shift or appointment from the calendar, so it's locked as busy and the chance is 0%." : "They answered No, so the chance is 0%.")
+    : r.answer === "yes" ? `They answered Yes, so the model's ${pct(r.pModel)} is raised to ${pct(r.p)}. A "yes" closes ${YES_BOOST * 100}% of the gap to 100%, because a yes isn't a guarantee.`
+    : "No answer yet, so Quorum uses the model's estimate.";
   return `
   <p class="muted" style="margin-bottom:4px">${name(D, personId)}${isRequired(state, personId) ? " · required" : ""} · ${fmtDate(slot.date)}, ${fmtTime(slot.min)}–${fmtTime(slot.min + 30)}</p>
   ${r.conflict ? `<div class="callout ${r.conflict.hard ? "" : "callout-sim"}" style="margin:8px 0">
       <b>${esc(r.conflict.title)}</b><br>${fmtTime(r.conflict.start)}–${fmtTime(r.conflict.end)} · ${esc(r.conflict.category)} · ${r.conflict.hard ? "hard conflict (locked)" : "soft conflict"}
       <br><small>From ${esc(D.byId[personId].name)}'s simulated calendar</small></div>` : ""}
   <dl class="kv">
-    <dt>Model P(attend)</dt><dd>${pct(r.pModel)}</dd>
-    <dt>Answer</dt><dd>${r.locked ? "Busy (locked)" : r.answer ? r.answer[0].toUpperCase() + r.answer.slice(1) : "None"}</dd>
-    <dt>Used P(attend)</dt><dd>${pct(r.p)}</dd>
+    <dt>Model's estimate</dt><dd>${pct(r.pModel)} chance</dd>
+    <dt>Their answer</dt><dd>${r.locked ? "Busy (locked)" : r.answer ? r.answer[0].toUpperCase() + r.answer.slice(1) : "None"}</dd>
+    <dt>Chance used</dt><dd>${pct(r.p)}</dd>
     ${r.minutesSince != null ? `<dt>Since last commitment</dt><dd>${r.minutesSince} min</dd>` : ""}
   </dl>
-  <h3 style="margin-top:12px">Model inputs switched on</h3>
+  <h3 style="margin-top:12px">What the model took into account</h3>
   <ul style="margin:0;padding-left:1.1rem;font-size:.92rem">${featList}</ul>
   <p style="font-size:.9rem;margin-top:10px"><b>Rule:</b> ${rule}</p>
-  ${r.imported ? "" : `<p class="muted" style="font-size:.85rem">No calendar connected, so conflicts are unknown to the model.</p>`}`;
+  ${r.imported ? "" : `<p class="muted" style="font-size:.85rem">No calendar connected, so the model only knows the time of day.</p>`}
+  <p style="font-size:.85rem"><a href="#/guide/calendar">How these chances are estimated →</a></p>`;
 }
 
 // ------------------------------------------------------------------ results
@@ -234,7 +241,7 @@ export function renderResults(D, state, ctx) {
 function atRisk(D, state, ctx, c) {
   const tau = state.controls.threshold;
   return state.event.attendees.filter(a => c.q[a.id] < tau).sort((a, b) => c.q[a.id] - c.q[b.id])
-    .map(a => `<li><span class="p">${pct(c.q[a.id])}</span><span><b>${name(D, a.id)}</b>${a.required ? ' <span class="chip">required</span>' : ""} ${esc(reason(D, c.worst[a.id]))}</span></li>`).join("");
+    .map(a => `<li><span class="p">${pct(c.q[a.id])}</span><span><b>${name(D, a.id)}</b>${a.required ? ' <span class="chip">must attend</span>' : ""} ${esc(reason(D, c.worst[a.id]))}</span></li>`).join("");
 }
 
 export function renderRec(D, state, ctx) {
@@ -245,36 +252,40 @@ export function renderRec(D, state, ctx) {
     const best = ctx.bestUnconstrained;
     const fails = best ? failsRequired(best, state.event, c.threshold) : [];
     return `<div class="card rec" style="border-color:var(--no)">
-      <div class="eyebrow" style="color:#8a1c12">No feasible time</div>
-      <h2>No ${c.mode === "recurring" ? `set of ${ip.k} sessions (one per day)` : "start time"} keeps every required attendee at ≥ ${pct(c.threshold)}.</h2>
-      ${best ? `<p class="why">Closest option: <b>${slotLabel(best)}</b> (${n1(best.value)} of ${N} expected), but ${fails.map(r => `${name(D, r)} is ${pct(best.q[r])}, ${esc(reason(D, best.worst[r]))}`).join("; ")}.</p>` : ""}
-      ${ctx.maxFeasibleTau != null && ctx.maxFeasibleTau < c.threshold ? `<button class="btn btn-primary btn-block" data-action="set-threshold" data-value="${ctx.maxFeasibleTau}">Lower threshold to ${pct(ctx.maxFeasibleTau)}</button>` : ""}
+      <div class="eyebrow" style="color:#8a1c12">No time works</div>
+      <h2>No ${c.mode === "recurring" ? `set of ${ip.k} sessions (one per day)` : "start time"} gives every must-attend person at least ${an(c.threshold)} ${pct(c.threshold)} chance.</h2>
+      ${best ? `<p class="why">Closest option: <b>${slotLabel(best)}</b> (${ofN(best.value, N)} people expected, ${share(best.value, N)}), but ${fails.map(r => `${name(D, r)} only has ${an(best.q[r])} ${pct(best.q[r])} chance: ${esc(reason(D, best.worst[r]))}`).join("; ")}.</p>` : ""}
+      ${ctx.maxFeasibleTau != null && ctx.maxFeasibleTau < c.threshold ? `<button class="btn btn-primary btn-block" data-action="set-threshold" data-value="${ctx.maxFeasibleTau}">Lower the minimum to ${pct(ctx.maxFeasibleTau)}</button>` : ""}
       <p class="muted" style="font-size:.85rem;margin-top:10px">Or make someone optional on the <a href="#/create">Event</a> page, or shorten the meeting.</p>
     </div>`;
   }
   const chosen = ip.chosen;
   const head = c.mode === "recurring"
-    ? `<div class="eyebrow">Recommended weekly sessions · integer program</div>
-       ${chosen.map(s => `<div class="row" style="justify-content:space-between"><span class="when" style="font-size:1.05rem">${slotLabel(s)}</span><b>${n1(s.value)} of ${N}</b></div>`).join("")}
-       <div class="big" style="margin-top:10px">${n1(ip.objective / chosen.length)} <small>of ${N} expected per session (${n1(ip.objective)} total)</small></div>`
-    : `<div class="eyebrow">Recommended time · integer program</div>
+    ? `<div class="eyebrow">Best weekly sessions · picked by the optimizer</div>
+       ${chosen.map(s => `<div class="row" style="justify-content:space-between"><span class="when" style="font-size:1.05rem">${slotLabel(s)}</span><b>${ofN(s.value, N)} · ${share(s.value, N)}</b></div>`).join("")}
+       <div class="big" style="margin-top:10px">${ofN(ip.objective / chosen.length, N)} <small>people expected per session · ${share(ip.objective / chosen.length, N)}</small></div>
+       <p class="plain">On average, about ${Math.round(ip.objective / chosen.length)} of the ${N} people should make each session.</p>`
+    : `<div class="eyebrow">Best time · picked by the optimizer</div>
        <div class="when">${slotLabel(chosen[0])}</div>
-       <div class="big" style="margin-top:8px">${n1(chosen[0].value)} <small>of ${N} expected</small></div>`;
+       <div class="big" style="margin-top:8px">${ofN(chosen[0].value, N)} <small>people expected · ${share(chosen[0].value, N)}</small></div>
+       <p class="plain">On average, about ${Math.round(chosen[0].value)} of the ${N} people should make it. That's the sum of everyone's individual chances, not a promise (<a href="#/guide/expected">how this is counted</a>).</p>`;
   const risks = chosen.map(s => ({ s, html: atRisk(D, state, ctx, s) }));
   const ub = ctx.bestUnconstrained;
   const whyNot = c.mode !== "recurring" && ub && ub.key !== chosen[0].key && failsRequired(ub, state.event, c.threshold).length
-    ? `<div class="why"><b>Why not ${slotLabel(ub)}?</b> It has more expected attendees (${n1(ub.value)}), but ${failsRequired(ub, state.event, c.threshold)
-        .map(r => `${name(D, r)} (required) is only ${pct(ub.q[r])} likely: ${esc(reason(D, ub.worst[r]))}`).join("; ")}. That's below the ${pct(c.threshold)} threshold.</div>` : "";
+    ? `<div class="why"><b>Why not ${slotLabel(ub)}?</b> More people would probably come (${ofN(ub.value, N)}, ${share(ub.value, N)}), but ${failsRequired(ub, state.event, c.threshold)
+        .map(r => `${name(D, r)}, who must attend, only has ${an(ub.q[r])} ${pct(ub.q[r])} chance: ${esc(reason(D, ub.worst[r]))}`).join("; ")}. That's below the ${pct(c.threshold)} minimum.</div>` : "";
   const dt = ctx.dt;
   const agree = dt.rows.length && c.mode !== "recurring"
     ? (() => { const e = dt.rows[dt.picks.emv].c, mm = dt.rows[dt.picks.maximin].c;
-        return `<p class="muted" style="font-size:.85rem;margin-top:10px">Stress test: EMV picks <b>${shortLabel(e)}</b>, maximin picks <b>${shortLabel(mm)}</b>${e.key === chosen[0].key && mm.key === chosen[0].key ? ". Both agree with the IP" : ". See the decision table"}.</p>`; })() : "";
+        return `<p class="muted" style="font-size:.85rem;margin-top:10px">${e.key === chosen[0].key && mm.key === chosen[0].key
+          ? `<b>Double-checked:</b> even if people flake more than predicted, this time still comes out on top, both on average (EMV) and in the worst case (maximin).`
+          : `<b>Double-check:</b> on average (EMV) <b>${shortLabel(e)}</b> scores best, and in the worst case (maximin) <b>${shortLabel(mm)}</b> does. See the stress test below.`}</p>`; })() : "";
   return `<div class="card rec">
     ${head}
-    <p class="muted" style="font-size:.88rem;margin:8px 0 0">Chosen from ${ip.nVars} possible start times. ${ip.excluded} were ruled out because a required attendee (${nReq ? ctx.requiredIds.map(id => name(D, id)).join(", ") : "none set"}) would be below ${pct(c.threshold)}.</p>
+    <p class="muted" style="font-size:.88rem;margin:8px 0 0">Quorum checked all ${ip.nVars} possible start times. ${ip.excluded} were ruled out because a must-attend person (${nReq ? ctx.requiredIds.map(id => name(D, id)).join(", ") : "none set"}) had less than ${an(c.threshold)} ${pct(c.threshold)} chance of making it.</p>
     ${whyNot}
-    <h3 style="margin-top:14px">At risk (below ${pct(c.threshold)})</h3>
-    ${risks.map(({ s, html }) => `${c.mode === "recurring" ? `<div class="muted" style="font-size:.8rem;margin-top:6px">${shortLabel(s)}</div>` : ""}${html ? `<ul class="risk">${html}</ul>` : `<p class="muted" style="font-size:.9rem">Nobody. Everyone is at or above ${pct(c.threshold)}.</p>`}`).join("")}
+    <h3 style="margin-top:14px">Might not make it (under ${pct(c.threshold)} chance)</h3>
+    ${risks.map(({ s, html }) => `${c.mode === "recurring" ? `<div class="muted" style="font-size:.8rem;margin-top:6px">${shortLabel(s)}</div>` : ""}${html ? `<ul class="risk">${html}</ul>` : `<p class="muted" style="font-size:.9rem">Nobody. Everyone has at least ${an(c.threshold)} ${pct(c.threshold)} chance.</p>`}`).join("")}
     ${agree}
     <button class="btn btn-primary btn-block" data-action="ics" style="margin-top:14px">📅 Add to calendar (.ics)</button>
   </div>`;
@@ -288,23 +299,23 @@ export function renderControls(D, state, ctx) {
   const c = state.controls;
   const nDays = datesInRange(state.event.startDate, state.event.endDate).length;
   return `<div class="card">
-    <h2>Controls</h2>
+    <div class="card-head"><h2>Controls</h2><a href="#/guide/controls" style="font-size:.85rem">What do these do?</a></div>
     <div class="ctrl">
-      <div class="row"><label for="thr"><b>Required-attendee threshold τ</b></label><output id="thr-out">${pct(c.threshold)}</output></div>
+      <div class="row"><label for="thr"><b>Minimum chance for must-attend people</b> <span class="muted" style="font-weight:500">(τ)</span></label><output id="thr-out">${pct(c.threshold)}</output></div>
       <input id="thr" type="range" min="0.5" max="0.95" step="0.05" value="${c.threshold}" data-bind="threshold">
-      <small>Every required person must have P(attend) ≥ τ in the chosen slot.</small>
+      <small>Quorum won't recommend a time where any must-attend person is less likely than this to make it.</small>
     </div>
     <div class="ctrl"><div style="margin-bottom:6px"><b>Duration</b></div>${seg("set-duration", state.event.duration, [[30, "30m"], [60, "60m"], [90, "90m"], [120, "2h"]])}</div>
     <div class="ctrl"><div style="margin-bottom:6px"><b>Mode</b></div>
       <div class="row">${seg("set-mode", c.mode, [["single", "Single"], ["recurring", "Recurring weekly"]])}</div>
       ${c.mode === "recurring" ? `<div class="row" style="margin-top:8px"><span>Sessions per week (k)</span>${seg("set-k", c.k, [2, 3, 4].filter(k => k <= nDays).map(k => [k, k]))}</div><small>At most one session per day.</small>` : ""}
     </div>
-    <div class="ctrl"><div style="margin-bottom:6px"><b>Combine half-hours by</b></div>${seg("set-agg", c.agg, [["min", "Minimum"], ["product", "Product"]])}
+    <div class="ctrl"><div style="margin-bottom:6px"><b>For longer meetings, count each person's chance as</b></div>${seg("set-agg", c.agg, [["min", "Worst half-hour"], ["product", "Every half-hour"]])}
       <small style="display:block;margin-top:4px">${c.agg === "min"
-        ? `A ${state.event.duration}-min meeting covers ${state.event.duration / 30} half-hour slots. A person's P for the meeting = their <b>lowest</b> P across those slots (they must make the whole meeting).`
-        : `A person's P for the meeting = the <b>product</b> of their P across the covered half-hours, treating each as an independent hurdle. This is stricter.`}</small>
+        ? `A ${state.event.duration}-min meeting spans ${state.event.duration / 30} half-hour${state.event.duration > 30 ? "s" : ""}. Each person's chance = their chance in their <b>worst</b> half-hour, since they need to make the whole meeting. <span class="muted">(Minimum.)</span>`
+        : `Each person's chance = their chances for every half-hour <b>multiplied together</b>, as if each half-hour were a separate hurdle. This is stricter. <span class="muted">(Product.)</span>`}</small>
     </div>
-    <a href="#/create" class="muted" style="font-size:.88rem">Change who's required →</a>
+    <a href="#/create" class="muted" style="font-size:.88rem">Change who must attend →</a>
   </div>`;
 }
 
@@ -316,41 +327,43 @@ export function renderHeat(D, state, ctx) {
   const lo = Math.min(...vals), hi = Math.max(...vals);
   const chosen = new Set(ctx.ip.chosen.map(c => c.key));
   const tau = state.controls.threshold;
+  const N = state.event.attendees.length;
   const cell = c => {
     if (!c) return `<td></td>`;
     const x = failsRequired(c, state.event, tau).length > 0;
     const t = hi > lo ? (c.value - lo) / (hi - lo) : 0.5;
     return `<td><button data-action="cell" data-key="${c.key}" class="${x ? "x" : ""} ${chosen.has(c.key) ? "pick" : ""}"
-      style="background:${heatColor(t)};color:${t > 0.5 ? "#fff" : "#1b1b2f"}" aria-label="${esc(slotLabel(c))}: ${n1(c.value)} expected${x ? ", a required attendee is below threshold" : ""}">${n1(c.value)}</button></td>`;
+      style="background:${heatColor(t)};color:${t > 0.5 ? "#fff" : "#1b1b2f"}" aria-label="${esc(slotLabel(c))}: ${ofN(c.value, N)} people expected, ${share(c.value, N)}${x ? ". A must-attend person is under the minimum" : ""}">${n1(c.value)}<small>${share(c.value, N)}</small></button></td>`;
   };
-  return `<div class="card-head"><h2>Expected attendance by start time</h2></div>
-    <p class="muted" style="font-size:.85rem">Each cell = Σ<sub>i</sub> P(attend) for a ${state.event.duration}-min meeting starting then (${state.event.attendees.length} invited). Tap a cell for the per-person breakdown.</p>
+  return `<div class="card-head"><h2>How many people can make each start time</h2></div>
+    <p class="muted" style="font-size:.85rem">Each box shows how many of the <b>${N} people</b> are expected to make a ${state.event.duration}-min meeting starting then, and that as a <b>% of the group</b>. Darker means more people. <b>Striped</b> means a must-attend person has under ${an(tau)} ${pct(tau)} chance. Tap any box to see who. <span style="white-space:nowrap">(<a href="#/guide/expected">How is this counted?</a>)</span></p>
     <table class="heat"><thead><tr><th class="tcol"></th>${dates.map(d => `<th>${DAY_NAMES[(parseDate(d).getDay() + 6) % 7]}<br>${parseDate(d).getDate()}</th>`).join("")}</tr></thead>
     <tbody>${times.map(m => `<tr><th class="tcol">${fmtTime(m)}</th>${dates.map(d => cell(byKey.get(`${d}T${minToHHMM(m)}`))).join("")}</tr>`).join("")}</tbody></table>
-    <div class="heat-legend"><span>${n1(lo)}</span><span class="ramp"></span><span>${n1(hi)} expected</span><span class="hatch"></span><span>required person &lt; ${pct(tau)}</span><span>★ chosen</span></div>`;
+    <div class="heat-legend"><span>${n1(lo)}</span><span class="ramp"></span><span>${ofN(hi, N)} people</span><span class="hatch"></span><span>must-attend person under ${pct(tau)}</span><span>★ recommended</span></div>`;
 }
 
 export function renderTop(D, state, ctx) {
   const N = state.event.attendees.length;
   const chosen = new Set(ctx.ip.chosen.map(c => c.key));
   const top = ctx.ranked.slice(0, 5);
-  return `<div class="card-head"><h2>Top 5 feasible start times</h2></div>
-    <p class="muted" style="font-size:.85rem">Ranked by the IP objective (expected attendance), among times where every required attendee is ≥ ${pct(state.controls.threshold)}.</p>
+  return `<div class="card-head"><h2>Top 5 times that work for every must-attend person</h2></div>
+    <p class="muted" style="font-size:.85rem">Ranked by how many people are expected to come (the optimizer's score), among times where every must-attend person has at least ${an(state.controls.threshold)} ${pct(state.controls.threshold)} chance.</p>
     ${top.length ? `<ol class="rank">${top.map(c => `<li>
       <button class="btn-ghost" data-action="cell" data-key="${c.key}" style="border:0;background:none;text-align:left;padding:0;min-height:44px;cursor:pointer;color:inherit">
-        <b>${slotLabel(c)}</b> ${chosen.has(c.key) ? '<span class="chip">IP pick</span>' : ""}
+        <b>${slotLabel(c)}</b> ${chosen.has(c.key) ? '<span class="chip">Recommended</span>' : ""}
         <div class="bar"><i style="width:${(c.value / N) * 100}%"></i></div></button>
-      <b style="font-variant-numeric:tabular-nums">${n1(c.value)}</b></li>`).join("")}</ol>` : `<p>No feasible start times at this threshold.</p>`}`;
+      <span class="num"><b>${ofN(c.value, N)}</b><small>${share(c.value, N)}</small></span></li>`).join("")}</ol>` : `<p>No time works at this minimum. Try lowering it.</p>`}`;
 }
 
 export function renderCellDetail(D, state, ctx, c) {
   const tau = state.controls.threshold;
   const fails = failsRequired(c, state.event, tau);
+  const N = state.event.attendees.length;
   const rows = [...state.event.attendees].sort((a, b) => c.q[a.id] - c.q[b.id]).map(a => `
-    <li><span class="p">${pct(c.q[a.id])}</span><span><b>${name(D, a.id)}</b>${a.required ? ' <span class="chip">required</span>' : ""} <span class="muted">${esc(reason(D, c.worst[a.id]))}</span></span></li>`).join("");
-  return `<p class="muted">Meeting covers ${c.covered.length} half-hour slot${c.covered.length > 1 ? "s" : ""}. Per-person P = ${state.controls.agg === "min" ? "minimum" : "product"} across them.</p>
-    <div class="big" style="margin:6px 0">${n1(c.value)} <small>of ${state.event.attendees.length} expected</small></div>
-    ${fails.length ? `<p class="chip chip-warn" style="white-space:normal">Infeasible: ${fails.map(r => name(D, r)).join(", ")} below ${pct(tau)}</p>` : `<p class="chip chip-free">Feasible: all required ≥ ${pct(tau)}</p>`}
+    <li><span class="p">${pct(c.q[a.id])}</span><span><b>${name(D, a.id)}</b>${a.required ? ' <span class="chip">must attend</span>' : ""} <span class="muted">${esc(reason(D, c.worst[a.id]))}</span></span></li>`).join("");
+  return `<div class="big" style="margin:6px 0">${ofN(c.value, N)} <small>people expected · ${share(c.value, N)}</small></div>
+    ${fails.length ? `<p class="chip chip-warn" style="white-space:normal">Ruled out: ${fails.map(r => name(D, r)).join(", ")} must attend but ${fails.length > 1 ? "have" : "has"} under ${an(tau)} ${pct(tau)} chance</p>` : `<p class="chip chip-free" style="white-space:normal">Works: every must-attend person has at least ${an(tau)} ${pct(tau)} chance</p>`}
+    <p class="muted" style="font-size:.88rem;margin-top:8px">Each person's chance of making this ${state.event.duration}-min meeting is below. Add them up and you get the ${n1(c.value)} expected people.${c.covered.length > 1 ? ` For each person, Quorum uses ${state.controls.agg === "min" ? "their worst" : "the product over every"} half-hour of the meeting.` : ""}</p>
     <ul class="risk">${rows}</ul>`;
 }
 
@@ -358,12 +371,12 @@ export function renderCellDetail(D, state, ctx, c) {
 export function renderDecisionInputs(state) {
   const c = state.controls;
   const tot = c.probs.reduce((a, b) => a + b, 0) || 1;
-  return `<div class="card-head"><h2>Stress test: decision under uncertainty</h2></div>
-    <p class="muted" style="font-size:.85rem">The IP's pick vs. the two other start times with the highest expected attendance, <b>even if they break the threshold</b>. Here the penalty prices the risk instead of forbidding it. Each is scored under 3 scenarios.<br>
-    Payoff = V × expected attendees − Penalty × P(any required person missing).</p>
+  return `<div class="card-head"><h2>Stress test: what if people don't behave as predicted?</h2></div>
+    <p class="muted" style="font-size:.85rem">Predictions can be wrong. This compares the recommended time with the 2 other most popular times, <b>including ones a must-attend person might miss</b>, under three "what if" scenarios.
+    Each option gets a score: <b>points for every person expected to come</b>, minus <b>a penalty × the chance a must-attend person misses it</b>. <span style="white-space:nowrap">(<a href="#/guide/stress">More on this</a>)</span></p>
     <div class="grid-2">
-      <label class="field"><span>V (value per attendee)</span><input class="input" type="number" min="0" max="1000" step="1" value="${c.value}" data-bind="value"></label>
-      <label class="field"><span>Penalty (required missing)</span><input class="input" type="number" min="0" max="1000" step="1" value="${c.penalty}" data-bind="penalty"></label>
+      <label class="field"><span>Points per person who comes</span><input class="input" type="number" min="0" max="1000" step="1" value="${c.value}" data-bind="value"></label>
+      <label class="field"><span>Penalty if a must-attend person misses</span><input class="input" type="number" min="0" max="1000" step="1" value="${c.penalty}" data-bind="penalty"></label>
     </div>
     <div style="margin-top:12px">${SCENARIOS.map((s, j) => `
       <div class="ctrl" style="margin-bottom:6px">
@@ -371,7 +384,7 @@ export function renderDecisionInputs(state) {
         <input id="pr${j}" type="range" min="0" max="1" step="0.05" value="${c.probs[j]}" data-bind="prob" data-j="${j}" aria-describedby="prd${j}">
         <small id="prd${j}">${esc(s.desc)}</small>
       </div>`).join("")}
-      <small class="muted">Scenario probabilities are normalized to sum to 100%.</small>
+      <small class="muted">The sliders set how likely you think each scenario is. They're rescaled to add up to 100%.</small>
     </div>`;
 }
 
@@ -382,26 +395,27 @@ export function renderDecisionTable(D, state, ctx) {
   const f = x => x.toFixed(1);
   const win = (crit, i) => (dt.picks[crit] === i ? "win" : "");
   const pickName = crit => shortLabel(dt.rows[dt.picks[crit]].c);
+  const N = state.event.attendees.length;
   return `<div class="table-wrap"><table class="dt">
-    <thead><tr><th>Payoff</th>${cols.map(r => `<th>${shortLabel(r.c)}${ctx.ip.chosen.some(x => x.key === r.c.key) ? " ★" : ""}<br><span style="font-weight:500">${n1(r.c.value)} exp.</span>${failsRequired(r.c, state.event, state.controls.threshold).length ? `<br><span class="chip chip-warn">below τ</span>` : ""}</th>`).join("")}</tr></thead>
+    <thead><tr><th>Score</th>${cols.map(r => `<th>${shortLabel(r.c)}${ctx.ip.chosen.some(x => x.key === r.c.key) ? " ★" : ""}<br><span class="nw" style="font-weight:500">${ofN(r.c.value, N)}</span><br><span class="nw" style="font-weight:500">${share(r.c.value, N)}</span>${failsRequired(r.c, state.event, state.controls.threshold).length ? `<br><span class="chip chip-warn" style="white-space:normal;border-radius:8px">must-attend<br>&lt; ${pct(state.controls.threshold)}</span>` : ""}</th>`).join("")}</tr></thead>
     <tbody>
       ${SCENARIOS.map((s, j) => `<tr><th>${s.name} <span class="muted" style="font-weight:500">(${pct(dt.weights[j])})</span></th>${cols.map(r =>
-        `<td title="${n1(r.cells[j].attendees)} attendees, P(required missing) ${pct(r.cells[j].pMissing)}">${f(r.cells[j].payoff)}</td>`).join("")}</tr>`).join("")}
-      <tr class="crit"><th>EMV</th>${cols.map((r, i) => `<td class="${win("emv", i)}">${f(r.emv)}</td>`).join("")}</tr>
-      <tr class="crit"><th>Maximax (best case)</th>${cols.map((r, i) => `<td class="${win("maximax", i)}">${f(r.best)}</td>`).join("")}</tr>
-      <tr class="crit"><th>Maximin (worst case)</th>${cols.map((r, i) => `<td class="${win("maximin", i)}">${f(r.worst)}</td>`).join("")}</tr>
-      <tr class="crit"><th>Minimax regret</th>${cols.map((r, i) => `<td class="${win("minimaxRegret", i)}">${f(r.maxRegret)}</td>`).join("")}</tr>
+        `<td title="${ofN(r.cells[j].attendees, N)} people expected; ${pct(r.cells[j].pMissing)} chance a must-attend person misses it">${f(r.cells[j].payoff)}</td>`).join("")}</tr>`).join("")}
+      <tr class="crit"><th>Average (EMV)</th>${cols.map((r, i) => `<td class="${win("emv", i)}">${f(r.emv)}</td>`).join("")}</tr>
+      <tr class="crit"><th>Best case (maximax)</th>${cols.map((r, i) => `<td class="${win("maximax", i)}">${f(r.best)}</td>`).join("")}</tr>
+      <tr class="crit"><th>Worst case (maximin)</th>${cols.map((r, i) => `<td class="${win("maximin", i)}">${f(r.worst)}</td>`).join("")}</tr>
+      <tr class="crit"><th>Biggest regret (minimax regret)</th>${cols.map((r, i) => `<td class="${win("minimaxRegret", i)}">${f(r.maxRegret)}</td>`).join("")}</tr>
     </tbody></table></div>
     <div class="picks">
-      <div class="pick-card"><b>EMV → ${pickName("emv")}</b>Best on average (risk-neutral)</div>
-      <div class="pick-card"><b>Maximax → ${pickName("maximax")}</b>Best best case (optimist)</div>
-      <div class="pick-card"><b>Maximin → ${pickName("maximin")}</b>Best worst case (pessimist)</div>
-      <div class="pick-card"><b>Minimax regret → ${pickName("minimaxRegret")}</b>Smallest max regret</div>
+      <div class="pick-card"><b>Average → ${pickName("emv")}</b>Highest score averaged over the scenarios (EMV)</div>
+      <div class="pick-card"><b>Optimist → ${pickName("maximax")}</b>Best if things go well (maximax)</div>
+      <div class="pick-card"><b>Pessimist → ${pickName("maximin")}</b>Best if things go badly (maximin)</div>
+      <div class="pick-card"><b>Least regret → ${pickName("minimaxRegret")}</b>Never far behind the best choice (minimax regret)</div>
     </div>
     <p style="font-size:.88rem;margin-top:10px">${new Set(Object.values(dt.picks)).size === 1
-      ? `<b>All four criteria pick ${pickName("emv")}.</b> The recommendation holds up under every scenario at these settings. Lower the penalty to see where the criteria diverge.`
-      : `<b>The criteria disagree.</b> A risk-neutral organizer (EMV) picks ${pickName("emv")}, while a cautious one (maximin) picks ${pickName("maximin")}.`}</p>
-    <p class="muted" style="font-size:.8rem;margin-top:4px">★ = IP pick. Hover or long-press a payoff for its expected attendees and P(required missing).</p>`;
+      ? `<b>All four ways of choosing pick ${pickName("emv")}.</b> The recommendation holds up in every scenario at these settings. Lower the penalty to see where they disagree.`
+      : `<b>The ways of choosing disagree.</b> An organizer going by the average (EMV) picks ${pickName("emv")}, while a cautious one (maximin) picks ${pickName("maximin")}.`}</p>
+    <p class="muted" style="font-size:.8rem;margin-top:4px">★ = recommended time. Higher scores are better, except "Biggest regret", where lower is better. Hover or long-press a score to see the people and risk behind it.</p>`;
 }
 
 // ------------------------------------------------------------------ methodology
@@ -412,6 +426,7 @@ export function renderMethod(D, state, ctx) {
   const sig = z => 1 / (1 + Math.exp(-z));
   return `
   <div class="card-head"><h1>Methodology</h1>${SIM}</div>
+  <div class="callout" style="margin-bottom:16px">This is the technical version, for the course. For a plain-English walkthrough, see the <a href="#/guide">Guide</a>.</div>
   <p class="muted">Predict, then decide: a regression model produces attendance probabilities, which become the coefficients of an integer program, whose top options are then stress-tested with decision criteria under uncertainty.</p>
 
   <div class="card">

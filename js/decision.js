@@ -9,11 +9,11 @@ export const SOFT_FACTOR = 0.5;
 export const PESSIMISTIC_CUTOFF = 0.8;
 
 export const SCENARIOS = [
-  { id: "pred", name: "As predicted", desc: "Everyone attends with the probability the model predicts." },
+  { id: "pred", name: "As predicted", desc: "Everyone shows up with the chance the model predicts." },
   { id: "soft", name: "Soft conflicts win",
-    desc: `People stick with their gym, study, social and club plans more than predicted. Anyone with an unanswered soft conflict in the slot has their P multiplied by ${SOFT_FACTOR}.` },
+    desc: `People stick with their gym, study, social and club plans more than predicted. Anyone with one of those plans at that time (who hasn't said "Yes") has their chance multiplied by ${SOFT_FACTOR}, i.e. cut in half.` },
   { id: "pess", name: "Pessimistic",
-    desc: `Every attendee below ${PESSIMISTIC_CUTOFF * 100}% drops out (P → 0). Everyone else attends as predicted.` },
+    desc: `Anyone with less than a ${PESSIMISTIC_CUTOFF * 100}% chance doesn't come at all. Everyone else behaves as predicted.` },
 ];
 
 export function scenarioQ(c, scenarioId) {

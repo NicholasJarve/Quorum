@@ -60,13 +60,13 @@ button, input, select { font: inherit; color: inherit; }
 
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface); border-top: 1px solid var(--border);
 }
 .tabbar a {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 44px; color: var(--muted); text-decoration: none; font-size: .72rem; font-weight: 600;
+  min-height: 44px; color: var(--muted); text-decoration: none; font-size: .66rem; font-weight: 600; letter-spacing: -.01em;
 }
 .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar a[aria-current="page"] { color: var(--accent); }
@@ -223,8 +223,9 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent)
 .heat td { padding: 0; }
 .heat td button {
   width: 100%; min-height: 44px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: .85rem;
-  display: grid; place-items: center; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; position: relative;
 }
+.heat td button small { font-size: .62rem; font-weight: 600; opacity: .85; }
 .heat td button.x { background: repeating-linear-gradient(135deg, #f1f1f5 0 5px, #e3e4ec 5px 7px) !important; color: #6b6f82 !important; font-weight: 600; }
 .heat td button.pick { outline: 3px solid #111827; outline-offset: -3px; }
 .heat td button.pick::after { content: "★"; position: absolute; top: 1px; right: 4px; font-size: .62rem; }
@@ -235,6 +236,8 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent)
 .rank { list-style: none; padding: 0; margin: 0; counter-reset: r; }
 .rank li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
 .rank li:first-child { border-top: 0; }
+.rank .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank .num small { display: block; color: var(--muted); font-weight: 600; }
 .rank li::before { counter-increment: r; content: counter(r); font-weight: 800; color: var(--muted); text-align: center; }
 .bar { height: 6px; border-radius: 3px; background: #ecedf3; margin-top: 4px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
@@ -244,12 +247,30 @@ table.dt { width: 100%; border-collapse: collapse; font-size: .85rem; font-varia
 table.dt th, table.dt td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: top; }
 table.dt th:first-child, table.dt td:first-child { text-align: left; }
 table.dt thead th { font-size: .75rem; color: var(--muted); font-weight: 700; }
+table.dt .nw { white-space: nowrap; }
 table.dt tbody th { font-weight: 600; }
 table.dt .win { background: var(--accent-weak); color: var(--accent-ink); font-weight: 800; border-radius: 6px; }
 table.dt tr.crit th { color: var(--accent-ink); }
 .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .pick-card { background: #f7f7fb; border-radius: 10px; padding: 8px 10px; font-size: .85rem; }
 .pick-card b { display: block; color: var(--accent-ink); }
+
+.plain { font-size: .92rem; margin: 8px 0 0; }
+
+/* ---------- guide ---------- */
+.guide { scroll-margin-top: 76px; }
+.guide ul, .guide ol { padding-left: 1.2rem; }
+.guide li { margin-bottom: 6px; }
+.toc ol { margin: 0; padding-left: 1.3rem; columns: 1; }
+.toc li { margin: 2px 0; }
+.toc a { display: inline-block; min-height: 32px; padding: 4px 0; }
+.freq { list-style: none; padding: 0 !important; margin: 8px 0 0; }
+.freq li { margin-bottom: 10px; font-size: .92rem; }
+.freq .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.guide details { margin-top: 10px; background: #f7f7fb; border-radius: 10px; padding: 10px 12px; font-size: .92rem; }
+.guide summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.gloss dt { font-weight: 700; margin-top: 10px; }
+.gloss dd { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
 
 /* ---------- methodology ---------- */
 .pipeline { display: grid; gap: 6px; }
@@ -294,7 +315,8 @@ table.dt tr.crit th { color: var(--accent-ink); }
     top: env(safe-area-inset-top); bottom: auto; left: auto; right: 170px; height: 61px; padding: 0;
     background: transparent; border: 0; display: flex; gap: 4px; z-index: 40;
   }
-  .tabbar a { flex-direction: row; gap: 6px; padding: 0 12px; font-size: .9rem; }
+  .tabbar a { flex-direction: row; gap: 6px; padding: 0 10px; font-size: .88rem; }
+  .toc ol { columns: 2; }
   .tabbar svg { width: 20px; height: 20px; }
   .tabbar a[aria-current="page"] { background: var(--accent-weak); border-radius: 10px; margin: 8px 0; }
   .topbar { justify-content: flex-start; }

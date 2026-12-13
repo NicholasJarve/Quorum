@@ -6,12 +6,15 @@ import { decisionTable } from "./decision.js";
 import { loadState, saveState, clearState, defaultState } from "./state.js";
 import { buildICS, downloadICS } from "./ics.js";
 import * as UI from "./ui.js";
+import { renderGuide } from "./guide.js";
 
-const PAGES = ["home", "create", "availability", "results", "method"];
+const PAGES = ["home", "create", "availability", "results", "guide", "method"];
 let D, state, ctx, devResult = null;
 const ui = { day: 0, compare: false, errors: [] };
 const $ = sel => document.querySelector(sel);
-const page = () => (location.hash.replace(/^#\/?/, "") || "home").split("?")[0];
+// Routes look like #/results or #/guide/expected (page, then an optional section to scroll to).
+const route = () => (location.hash.replace(/^#\/?/, "") || "home").split("?")[0].split("/");
+const page = () => route()[0];
 
 // ------------------------------------------------------------------ derived state
 function compute() {
@@ -57,10 +60,13 @@ function render() {
     create: () => UI.renderCreate(D, state, ui.errors),
     availability: () => UI.renderAvailability(D, state, ctx, ui),
     results: () => UI.renderResults(D, state, ctx),
+    guide: () => renderGuide(D, state, ctx),
     method: () => UI.renderMethod(D, state, ctx),
   }[p]();
   el.innerHTML = devBanner() + html;
   if (p === "availability") syncDayScroll(false);
+  const section = route()[1] && document.getElementById("g-" + route()[1]);
+  if (section) section.scrollIntoView();
 }
 
 function devBanner() {
@@ -287,7 +293,7 @@ function wire() {
     }
   }, true);
 
-  window.addEventListener("hashchange", () => { closeSheet(); render(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", () => { closeSheet(); window.scrollTo(0, 0); render(); });
 }
 
 async function init() {

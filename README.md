@@ -47,7 +47,7 @@ Alternative: drag the folder onto [Netlify Drop](https://app.netlify.com/drop).
 ## Repo layout
 
 ```
-index.html            single page; hash routes #/home #/create #/availability #/results #/method
+index.html            single page; hash routes #/home #/create #/availability #/results #/guide #/method
 css/styles.css        mobile-first styles (375px first, desktop at >=900px)
 js/data.js            loads model.json, calendars.json, responses.json; slot/time helpers
 js/state.js           in-memory state + demo event; localStorage wrapped in try/catch
@@ -56,6 +56,7 @@ js/optimizer.js       integer program (javascript-lp-solver) + brute-force enume
 js/decision.js        scenarios, payoff table, EMV / maximax / maximin / minimax regret
 js/ics.js             .ics export
 js/ui.js              page renderers
+js/guide.js           plain-English Guide tab (numbers computed live from the model)
 js/app.js             routing, events, live updates
 js/devcheck.js        ?dev=1 IP-vs-brute-force verification
 data/                 generated, simulated data + exported model
