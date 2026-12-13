@@ -29,8 +29,10 @@ All 12 fitted coefficients have the same sign as the true simulation parameters.
 **Outputs.** In the browser, the exported coefficients give P(attend) for every person × 30-minute slot. Explicit answers then override the model through a stated rule:
 - **No** → P = 0
 - **Yes** → P′ = P + 0.75(1 − P)
-- **imported hard conflict** → locked as No
-- **no answer** → model P
+- **no answer, imported calendar** → free slot is shown as Yes but keeps the model P (the calendar is already in the model, so an automatic Yes adds no information; only a Yes the person gives gets the boost); hard conflict defaults to No; soft conflict → model P
+- **no answer, no calendar** → model P
+
+A person can tap a hard conflict to Yes ("I'd skip this class"). "Select all" marks free and soft-conflict times Yes and leaves hard conflicts for an explicit tap.
 
 The 0.75 factor is a design assumption, not an estimate.
 

@@ -1,8 +1,8 @@
 // ui.js — page renderers. Every number shown comes from model.json, predict.js, optimizer.js or decision.js.
-import { DAY_NAMES, fmtDate, fmtTime, minToHHMM, datesInRange, parseDate } from "./data.js?v=202612131518";
-import { YES_BOOST, reason } from "./predict.js?v=202612131518";
-import { failsRequired } from "./optimizer.js?v=202612131518";
-import { SCENARIOS, SOFT_FACTOR, PESSIMISTIC_CUTOFF } from "./decision.js?v=202612131518";
+import { DAY_NAMES, fmtDate, fmtTime, minToHHMM, datesInRange, parseDate } from "./data.js?v=202612131757";
+import { YES_BOOST, reason } from "./predict.js?v=202612131757";
+import { failsRequired } from "./optimizer.js?v=202612131757";
+import { SCENARIOS, SOFT_FACTOR, PESSIMISTIC_CUTOFF } from "./decision.js?v=202612131757";
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const pct = p => `${Math.round(p * 100)}%`;
@@ -114,13 +114,13 @@ export function renderSlot(D, r, slot) {
   let what;
   if (cls === "unknown") what = `No calendar connected<small>Timing-only estimate</small>`;
   else if (cls === "free") what = `Free${r.features.back_to_back ? `<small>Right after another commitment</small>` : "<small>Nothing on your calendar</small>"}`;
-  else what = `<button type="button" class="evbtn" data-action="detail" data-key="${slot.key}"><span class="ev">${cls === "hard" ? "🔒 " : ""}${esc(r.conflict.title)}</span></button>
-      <small>${cls === "hard" ? "Hard conflict" : "Soft conflict"} · ${esc(r.conflict.category)}</small>`;
-  const ans = r.locked ? `<span class="ans lock">Busy</span>`
-    : r.answer === "yes" ? `<span class="ans yes">✓ Yes</span>`
+  else what = `<button type="button" class="evbtn" data-action="detail" data-key="${slot.key}"><span class="ev">${esc(r.conflict.title)}</span></button>
+      <small>${cls === "hard" ? (r.answer === "yes" ? "Hard conflict · you'd skip it" : "Hard conflict · tap to say Yes") : "Soft conflict"} · ${esc(r.conflict.category)}</small>`;
+  const ans = r.auto && r.answer === "no" ? `<span class="ans lock">Busy</span>`
+    : r.answer === "yes" ? `<span class="ans yes${r.auto ? " auto" : ""}">✓ Yes</span>`
     : r.answer === "no" ? `<span class="ans no">✕ No</span>`
     : `<span class="ans" aria-label="No answer">—</span>`;
-  const label = `${fmtTime(slot.min)}: ${cls === "unknown" ? "no calendar" : cls === "free" ? "free" : r.conflict.title}. Answer ${r.locked ? "locked busy" : r.answer || "none"}. Predicted ${pct(r.p)}.`;
+  const label = `${fmtTime(slot.min)}: ${cls === "unknown" ? "no calendar" : cls === "free" ? "free" : r.conflict.title}. Answer ${r.answer || "none"}${r.auto ? " (from calendar)" : ""}. Predicted ${pct(r.p)}.`;
   return `<div class="slot ${cls}" role="button" tabindex="0" data-action="toggle" data-key="${slot.key}" aria-label="${esc(label)}">
       <span class="t">${fmtTime(slot.min)}</span>
       <span class="what">${what}</span>
@@ -131,7 +131,7 @@ export function renderSlot(D, r, slot) {
 export function renderW2M(D, state, ctx, viewer) {
   const dates = datesInRange(state.event.startDate, state.event.endDate);
   const times = [...new Set(ctx.slots.map(s => s.min))];
-  const code = r => r.answer === "yes" ? "y" : r.answer === "no" && !r.locked ? "n" : { unknown: "u", free: "f", soft: "s", hard: "h" }[slotClass(r)];
+  const code = r => r.answer === "yes" ? "y" : r.answer === "no" && !r.auto ? "n" : { unknown: "u", free: "f", soft: "s", hard: "h" }[slotClass(r)];
   return `<div class="w2m"><table aria-label="When2Meet-style grid (read-only comparison)">
     <thead><tr><th class="tcol"></th>${dates.map(d => `<th>${DAY_NAMES[(parseDate(d).getDay() + 6) % 7]}</th>`).join("")}</tr></thead>
     <tbody>${times.map(m => `<tr><th class="tcol">${m % 60 ? "" : fmtTime(m)}</th>${dates.map(d => `<td class="${code(ctx.pred[viewer][`${d}T${minToHHMM(m)}`])}"></td>`).join("")}</tr>`).join("")}</tbody>
@@ -145,7 +145,7 @@ export function renderAvailability(D, state, ctx, ui) {
   const imported = state.imported[viewer];
   const dates = datesInRange(state.event.startDate, state.event.endDate);
   const day = Math.min(ui.day, dates.length - 1);
-  const answered = d => ctx.slots.filter(s => s.date === d && ctx.pred[viewer][s.key].answer && !ctx.pred[viewer][s.key].locked).length;
+  const answered = d => ctx.slots.filter(s => s.date === d && ctx.pred[viewer][s.key].answer === "yes").length;
   return `
   <div class="card-head"><h1>Availability</h1>${SIM}</div>
   <div class="card">
@@ -159,25 +159,25 @@ export function renderAvailability(D, state, ctx, ui) {
     ${imported
       ? `<div class="row"><span class="chip chip-free">✓ Calendar imported (simulated): ${person.events.length} events</span><span class="spacer"></span><button class="btn btn-ghost btn-sm" data-action="disconnect">Disconnect</button></div>`
       : `<button class="btn btn-primary btn-block" data-action="import">Import from Google Calendar (simulated)</button>
-         <p class="muted" style="font-size:.85rem;margin:8px 0 0">${esc(person.name)} hasn't connected a calendar, so predictions below use time of day only. Importing loads ${esc(person.name)}'s simulated week from <code>calendars.json</code>. No Google sign-in happens.</p>`}
+         <p class="muted" style="font-size:.85rem;margin:8px 0 0">${esc(person.name)} hasn't connected a calendar, so tap the times you're free (or use <b>Select all</b>). Until then, predictions use time of day only. Importing loads ${esc(person.name)}'s simulated week from <code>calendars.json</code>. No Google sign-in happens.</p>`}
     </div>
     <hr class="hr">
-    <p style="font-size:.9rem;margin-bottom:6px"><b>This replaces the When2Meet drag grid.</b> Tap a row to cycle <b>✓ Yes → ✕ No → no answer</b>. Tap an event name, or long-press a row, for details.</p>
-    <div class="legend"><span class="chip chip-free">Free</span><span class="chip chip-soft">Soft conflict: might skip it (gym, study, social, club)</span><span class="chip chip-hard">🔒 Hard conflict: can't skip (class, work, appt.)</span></div>
+    <p style="font-size:.9rem;margin-bottom:6px"><b>This replaces the When2Meet drag grid.</b> Free times on your calendar already show <b>✓ Yes</b> (outlined); tap one to change it to No. Tap a soft conflict to cycle <b>Yes → No → no answer</b>. Hard conflicts start as <b>Busy</b>: tap one only if you'd skip it. <b>Select all</b> marks every free time and soft conflict Yes. Tap an event name for details.</p>
+    <div class="legend"><span class="chip chip-free">Free</span><span class="chip chip-soft">Soft conflict: might skip it (gym, study, social, club)</span><span class="chip chip-hard">Hard conflict: Busy unless you tap Yes (class, work, appt.)</span></div>
     <p class="muted" style="font-size:.85rem;margin:8px 0 0">The <b>%</b> on each row is <b>this person's chance of making a meeting at that time</b>. Tapping "Yes" raises it, and "No" sets it to 0 (<a href="#/guide/answers">why</a>).</p>
     <label class="row" style="margin-top:10px;min-height:44px;cursor:pointer"><input type="checkbox" data-bind="compare" ${ui.compare ? "checked" : ""} style="width:22px;height:22px;accent-color:var(--accent)"> Compare with a When2Meet-style grid</label>
     <div id="w2m">${ui.compare ? renderW2M(D, state, ctx, viewer) : ""}</div>
   </div>
 
   <div class="daytabs" role="tablist" aria-label="Days">
-    ${dates.map((d, i) => `<button role="tab" aria-selected="${i === day}" data-action="day" data-i="${i}">${fmtDate(d).replace(/ \w+ /, " ")}<small id="cnt-${d}">${answered(d)} answered</small></button>`).join("")}
+    ${dates.map((d, i) => `<button role="tab" aria-selected="${i === day}" data-action="day" data-i="${i}">${fmtDate(d).replace(/ \w+ /, " ")}<small id="cnt-${d}">${answered(d)} yes</small></button>`).join("")}
   </div>
   <div class="days" id="days">
     ${dates.map((d, i) => `
     <section class="day" data-i="${i}" aria-label="${fmtDate(d)}">
       <div class="day-actions">
-        <button class="btn btn-sm" data-action="day-yes" data-date="${d}">All free → Yes</button>
-        <button class="btn btn-sm" data-action="day-clear" data-date="${d}">Clear answers</button>
+        <button class="btn btn-sm" data-action="day-yes" data-date="${d}">Select all</button>
+        <button class="btn btn-sm" data-action="day-clear" data-date="${d}">Reset day</button>
       </div>
       <ul class="slots">${ctx.slots.filter(s => s.date === d).map(s => `<li id="li-${s.key.replace(/[:]/g, "")}">${renderSlot(D, ctx.pred[viewer][s.key], s)}</li>`).join("")}</ul>
     </section>`).join("")}
@@ -191,17 +191,18 @@ export function renderSlotDetail(D, state, personId, slot, r) {
     const meta = D.model.features.find(x => x.name === k);
     return `<li>${esc(meta.description)} <span class="muted">(lowers the chance; effect ${meta.coef.toFixed(2)})</span></li>`;
   }).join("") || "<li>Nothing that lowers the chance: free, midday, weekday</li>";
-  const rule = r.answer === "no" ? (r.locked ? "This is a class, work shift or appointment from the calendar, so it's locked as busy and the chance is 0%." : "They answered No, so the chance is 0%.")
+  const rule = r.answer === "no" ? (r.auto ? "This is a class, work shift or appointment from the calendar, so it counts as Busy and the chance is 0%. Tap the row to say Yes if you'd skip it." : "They answered No, so the chance is 0%.")
+    : r.answer === "yes" && r.auto ? `Nothing on the calendar, so this shows as Yes automatically. The chance stays at the model's ${pct(r.p)}, because the model already knows this time is free. A Yes you give yourself ("Select all") raises it to ${pct(r.pModel + YES_BOOST * (1 - r.pModel))}. Tap the row to change it to No.`
     : r.answer === "yes" ? `They answered Yes, so the model's ${pct(r.pModel)} is raised to ${pct(r.p)}. A "yes" closes ${YES_BOOST * 100}% of the gap to 100%, because a yes isn't a guarantee.`
     : "No answer yet, so Quorum uses the model's estimate.";
   return `
   <p class="muted" style="margin-bottom:4px">${name(D, personId)}${isRequired(state, personId) ? " · required" : ""} · ${fmtDate(slot.date)}, ${fmtTime(slot.min)}–${fmtTime(slot.min + 30)}</p>
   ${r.conflict ? `<div class="callout ${r.conflict.hard ? "" : "callout-sim"}" style="margin:8px 0">
-      <b>${esc(r.conflict.title)}</b><br>${fmtTime(r.conflict.start)}–${fmtTime(r.conflict.end)} · ${esc(r.conflict.category)} · ${r.conflict.hard ? "hard conflict (locked)" : "soft conflict"}
+      <b>${esc(r.conflict.title)}</b><br>${fmtTime(r.conflict.start)}–${fmtTime(r.conflict.end)} · ${esc(r.conflict.category)} · ${r.conflict.hard ? "hard conflict" : "soft conflict"}
       <br><small>From ${esc(D.byId[personId].name)}'s simulated calendar</small></div>` : ""}
   <dl class="kv">
     <dt>Model's estimate</dt><dd>${pct(r.pModel)} chance</dd>
-    <dt>Their answer</dt><dd>${r.locked ? "Busy (locked)" : r.answer ? r.answer[0].toUpperCase() + r.answer.slice(1) : "None"}</dd>
+    <dt>Their answer</dt><dd>${r.answer ? r.answer[0].toUpperCase() + r.answer.slice(1) : "None"}${r.auto ? " (from calendar)" : ""}</dd>
     <dt>Chance used</dt><dd>${pct(r.p)}</dd>
     ${r.minutesSince != null ? `<dt>Since last commitment</dt><dd>${r.minutesSince} min</dd>` : ""}
   </dl>
@@ -470,7 +471,7 @@ export function renderMethod(D, state, ctx) {
     <ul style="font-size:.92rem;padding-left:1.1rem">
       <li>Answered <b>No</b> → P = 0.</li>
       <li>Answered <b>Yes</b> → P′ = P + ${YES_BOOST}·(1 − P). This closes ${YES_BOOST * 100}% of the gap to certainty, because a "yes" two days out is not a guarantee. Example: a gym slot at ${pct(sig(m.intercept + D.coef.conflict_gym))} becomes ${pct(sig(m.intercept + D.coef.conflict_gym) + YES_BOOST * (1 - sig(m.intercept + D.coef.conflict_gym)))}.</li>
-      <li><b>Hard conflict</b> (class, work, appointment) from an imported calendar → locked as No → P = 0.</li>
+      <li>Imported calendar, no answer: <b>free</b> slot → shown as Yes but P stays at the model value (the model already knows it's free, so no boost); <b>hard conflict</b> (class, work, appointment) → treated as No → P = 0; soft conflict → model P. Tapping overrides these defaults, so a person can say Yes to a hard conflict.</li>
       <li><b>No answer</b> → model P.</li>
     </ul>
     <p class="muted" style="font-size:.85rem">The ${YES_BOOST} factor is a design assumption, not estimated. With real data it would be estimated from how often "yes" answers actually show up.</p>

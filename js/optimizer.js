@@ -7,7 +7,7 @@
 //        x_s ∈ {0, 1}
 //
 //   q_is = min (or product) of person i's per-slot P(attend) over the 30-min slots the meeting covers.
-import { SLOT_MIN } from "./data.js?v=202612131518";
+import { SLOT_MIN } from "./data.js?v=202612131757";
 
 const AGG = {
   min: ps => Math.min(...ps),

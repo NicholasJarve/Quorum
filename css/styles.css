@@ -185,6 +185,7 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent)
 .ans { display: inline-grid; place-items: center; min-width: 54px; height: 32px; padding: 0 8px; border-radius: 999px; font-size: .8rem; font-weight: 700; border: 1.5px dashed #b9bccb; color: var(--muted); }
 .ans.yes { background: var(--yes); border: 1.5px solid var(--yes); color: #fff; }
 .ans.no { background: var(--no); border: 1.5px solid var(--no); color: #fff; }
+.ans.yes.auto { background: #fff; color: var(--yes); }
 .ans.lock { background: var(--hard-line); border: 1.5px solid var(--hard-line); color: #fff; }
 .slot.free { background: var(--free-bg); border-left-color: var(--free-line); }
 .slot.soft { background: var(--soft-bg); border-left-color: var(--soft-line); }

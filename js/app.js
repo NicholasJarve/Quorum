@@ -1,12 +1,12 @@
 // app.js — bootstrap, routing, state changes and event handling.
-import { loadData, buildSlots, datesInRange, fmtDate, fmtTime } from "./data.js?v=202612131518";
-import { predictAll, predictSlot } from "./predict.js?v=202612131518";
-import { buildCandidates, solveIP, feasibleRanked } from "./optimizer.js?v=202612131518";
-import { decisionTable } from "./decision.js?v=202612131518";
-import { loadState, saveState, clearState, defaultState } from "./state.js?v=202612131518";
-import { buildICS, downloadICS } from "./ics.js?v=202612131518";
-import * as UI from "./ui.js?v=202612131518";
-import { renderGuide } from "./guide.js?v=202612131518";
+import { loadData, buildSlots, datesInRange, fmtDate, fmtTime } from "./data.js?v=202612131757";
+import { predictAll, predictSlot } from "./predict.js?v=202612131757";
+import { buildCandidates, solveIP, feasibleRanked } from "./optimizer.js?v=202612131757";
+import { decisionTable } from "./decision.js?v=202612131757";
+import { loadState, saveState, clearState, defaultState } from "./state.js?v=202612131757";
+import { buildICS, downloadICS } from "./ics.js?v=202612131757";
+import * as UI from "./ui.js?v=202612131757";
+import { renderGuide } from "./guide.js?v=202612131757";
 
 const PAGES = ["home", "create", "availability", "results", "guide", "method"];
 let D, state, ctx, devResult = null;
@@ -91,7 +91,7 @@ function updateSlotRow(key) {
 function updateCounts() {
   for (const d of datesInRange(state.event.startDate, state.event.endDate)) {
     const el = document.getElementById("cnt-" + d);
-    if (el) el.textContent = `${ctx.slots.filter(s => s.date === d && ctx.pred[state.viewer][s.key].answer && !ctx.pred[state.viewer][s.key].locked).length} answered`;
+    if (el) el.textContent = `${ctx.slots.filter(s => s.date === d && ctx.pred[state.viewer][s.key].answer === "yes").length} yes`;
   }
   const w = document.getElementById("w2m");
   if (w && ui.compare) w.innerHTML = UI.renderW2M(D, state, ctx, state.viewer);
@@ -141,9 +141,15 @@ const actions = {
   toggle(el) {
     const key = el.dataset.key;
     const r = ctx.pred[state.viewer][key];
-    if (r.locked) { toast(`Locked: ${r.conflict.title} (${r.conflict.category}) is a hard conflict`); return; }
-    const next = { null: "yes", yes: "no", no: null }[r.answer];
+    const stored = state.avail[state.viewer]?.[key] ?? null;
+    // Free (calendar) slots default to Yes and hard conflicts to No, so those rows flip between the two;
+    // null means "back to the calendar default". Other rows cycle Yes -> No -> no answer.
+    let next;
+    if (r.imported && !r.conflict) next = r.answer === "yes" ? "no" : null;
+    else if (r.imported && r.conflict.hard) next = r.answer === "no" ? "yes" : null;
+    else next = { null: "yes", yes: "no", no: null }[stored];
     setAnswer(state.viewer, key, next);
+    if (r.imported && r.conflict?.hard && next === "yes") toast(`Marked Yes: you'd skip ${r.conflict.title} for this`);
     commit({ rerender: false });
     updateSlotRow(key);
   },
@@ -157,13 +163,15 @@ const actions = {
   },
   disconnect() { state.imported[state.viewer] = false; commit(); toast("Calendar disconnected"); },
   "day-yes"(el) {
-    let n = 0;
+    // Select all: every time is Yes except hard conflicts, which need their own tap.
+    let n = 0, hard = 0;
     for (const s of ctx.slots.filter(s => s.date === el.dataset.date)) {
       const r = ctx.pred[state.viewer][s.key];
-      if (r.imported && !r.conflict) { setAnswer(state.viewer, s.key, "yes"); n++; }
+      if (r.imported && r.conflict?.hard) { hard++; continue; }
+      setAnswer(state.viewer, s.key, "yes"); n++;
     }
     commit();
-    toast(n ? `Marked ${n} free slots Yes` : "No free calendar slots to mark (import a calendar first)");
+    toast(`Marked ${n} times Yes` + (hard ? `. ${hard} hard-conflict times left as Busy: tap one to say Yes` : ""));
   },
   "day-clear"(el) {
     for (const s of ctx.slots.filter(s => s.date === el.dataset.date)) setAnswer(state.viewer, s.key, null);
@@ -310,7 +318,7 @@ async function init() {
   wire();
   compute();
   if (new URLSearchParams(location.search).get("dev") === "1") {
-    const { runDevCheck } = await import("./devcheck.js?v=202612131518");
+    const { runDevCheck } = await import("./devcheck.js?v=202612131757");
     devResult = runDevCheck(D);
   }
   render();

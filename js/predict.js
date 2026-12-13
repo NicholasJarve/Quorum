@@ -1,11 +1,13 @@
 // predict.js — P(attend) for every person × 30-minute slot, from model.json + calendar + explicit answers.
-import { SLOT_MIN } from "./data.js?v=202612131518";
+import { SLOT_MIN } from "./data.js?v=202612131757";
 
 // Override rule (documented on the Methodology page):
 //   answered "no"  -> P = 0
 //   answered "yes" -> P' = P + YES_BOOST · (1 − P)   (closes 75% of the gap to certainty; a "yes" is not a guarantee)
 //   no answer      -> P = model prediction
-//   imported hard conflict (class/work/appointment) -> locked "no" -> P = 0
+//   imported calendar, no explicit answer -> a default answer (auto = true):
+//     free slot -> "yes" (shown as Yes, but P stays at the model value: no new information);  hard conflict (class/work/appointment) -> "no";  soft conflict -> model decides
+//   tapping a row replaces the default, so a hard conflict can be switched to "yes" ("I'd skip it")
 export const YES_BOOST = 0.75;
 
 const sigmoid = z => 1 / (1 + Math.exp(-z));
@@ -53,12 +55,15 @@ export function predictSlot(D, state, personId, slot) {
   const imported = !!state.imported[personId];
   const { f, conflict, minutesSince } = slotFeatures(D, person, slot, imported);
   const pModel = modelProbability(D, f);
-  const locked = imported && conflict?.hard === true;
-  const answer = locked ? "no" : state.avail[personId]?.[slot.key] ?? null;
+  const stored = state.avail[personId]?.[slot.key] ?? null;
+  const auto = !stored && imported ? (!conflict ? "yes" : conflict.hard ? "no" : null) : null;
+  const answer = stored ?? auto;
   let p = pModel;
   if (answer === "no") p = 0;
-  else if (answer === "yes") p = pModel + YES_BOOST * (1 - pModel);
-  return { p, pModel, answer, locked, conflict, minutesSince, features: f, imported };
+  // An automatic Yes (free on the calendar) adds no new information: the model already knows the slot is free.
+  // Only a Yes the person actually gives (a tap or "Select all") gets the boost.
+  else if (answer === "yes" && !auto) p = pModel + YES_BOOST * (1 - pModel);
+  return { p, pModel, answer, auto: !!auto, conflict, minutesSince, features: f, imported };
 }
 
 // Matrix of predictions: pred[personId][slotKey]
@@ -73,8 +78,8 @@ export function predictAll(D, state, slots) {
 
 // Plain-English reason behind a person's chance in a slot.
 export function reason(D, r) {
-  if (r.answer === "no") return r.locked ? `has ${r.conflict.title} (${r.conflict.category})` : "said No to this time";
-  const yes = r.answer === "yes" ? "said Yes" : "";
+  if (r.answer === "no") return r.auto ? `has ${r.conflict.title} (${r.conflict.category})` : "said No to this time";
+  const yes = r.answer === "yes" ? (r.auto ? "free on their calendar" : "said Yes") : "";
   const why = r.conflict ? `has ${r.conflict.title} (${r.conflict.category})`
     : !r.imported ? "hasn't connected a calendar, so this is based on time of day only"
     : r.features.late_evening ? "late in the evening"

@@ -1,9 +1,9 @@
 // devcheck.js — dev-only verification (open the site with ?dev=1).
 // Confirms the IP solution matches brute-force enumeration on the demo event, across several settings.
-import { buildSlots } from "./data.js?v=202612131518";
-import { predictAll } from "./predict.js?v=202612131518";
-import { buildCandidates, solveIP, bruteForce } from "./optimizer.js?v=202612131518";
-import { defaultState } from "./state.js?v=202612131518";
+import { buildSlots } from "./data.js?v=202612131757";
+import { predictAll } from "./predict.js?v=202612131757";
+import { buildCandidates, solveIP, bruteForce } from "./optimizer.js?v=202612131757";
+import { defaultState } from "./state.js?v=202612131757";
 
 export function runDevCheck(D) {
   const st = defaultState(D);

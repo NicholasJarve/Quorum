@@ -1,9 +1,9 @@
 // guide.js — plain-English walkthrough of how Quorum's numbers are made. Every number is computed live
 // from model.json and the current event, so the guide always matches what the other pages show.
-import { YES_BOOST, reason } from "./predict.js?v=202612131518";
-import { failsRequired } from "./optimizer.js?v=202612131518";
-import { SCENARIOS } from "./decision.js?v=202612131518";
-import { esc, pct, an, ofN, share, slotLabel } from "./ui.js?v=202612131518";
+import { YES_BOOST, reason } from "./predict.js?v=202612131757";
+import { failsRequired } from "./optimizer.js?v=202612131757";
+import { SCENARIOS } from "./decision.js?v=202612131757";
+import { esc, pct, an, ofN, share, slotLabel } from "./ui.js?v=202612131757";
 
 const sig = z => 1 / (1 + Math.exp(-z));
 const SIM = `<span class="badge-sim">Simulated data</span>`;
@@ -93,7 +93,8 @@ export function renderGuide(D, state, ctx) {
       <li><b>No</b> → 0% chance. They told us they can't come.</li>
       <li><b>Yes</b> → the chance goes up a lot, but not all the way to 100%. People who say yes days ahead still sometimes flake. Quorum closes ${YES_BOOST * 100}% of the gap to 100%. Example: someone with gym at that time starts at ${pct(gym)}. If they say Yes, that becomes ${pct(gym + YES_BOOST * (1 - gym))}.</li>
       <li><b>No answer</b> → Quorum uses the model's estimate from their calendar.</li>
-      <li><b>Class, work or appointment on the calendar</b> → locked as No. You can't tap it to Yes.</li>
+      <li><b>Free on your calendar</b> → shows as Yes automatically. The chance stays at the model's estimate, because the model already knows you're free. If you confirm it yourself (tap <b>Select all</b>), it gets the Yes boost. Tap a time if you actually can't make it.</li>
+      <li><b>Class, work or appointment on the calendar</b> → counts as No (busy) unless you tap it to say Yes, for a class you'd skip.</li>
     </ul>
     <p class="muted">The ${YES_BOOST * 100}% figure is a design choice, not something learned from data. A real version would measure how often "yes" people actually show up.</p>`)}
 

@@ -1,5 +1,5 @@
 // ics.js — build and download an iCalendar file for the chosen session(s). Floating local times (no time zone).
-import { minToHHMM } from "./data.js?v=202612131518";
+import { minToHHMM } from "./data.js?v=202612131757";
 
 const stamp = (date, min) => date.replace(/-/g, "") + "T" + minToHHMM(min).replace(":", "") + "00";
 const esc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
