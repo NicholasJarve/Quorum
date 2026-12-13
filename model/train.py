@@ -110,7 +110,7 @@ model = {
         "train_attendance_rate": float(train["attended"].mean()),
     },
 }
-(DATA / "model.json").write_text(json.dumps(model, indent=1), encoding="utf-8")
+(DATA / "model.json").write_text(json.dumps(model, indent=1), encoding="utf-8", newline="\n")
 
 # ---------------------------------------------------------------- model_notes.md
 def sigmoid(z):
@@ -168,5 +168,5 @@ lines += [
     "- The simulation includes a per-person reliability effect that the model deliberately omits, so some individual variation is unexplained.",
     "- The model predicts attendance for one 30-minute slot. The app combines slots for longer meetings (see Methodology).",
 ]
-(DATA / "model_notes.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+(DATA / "model_notes.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 print("\nWrote data/model.json and data/model_notes.md")

@@ -5,15 +5,13 @@ export const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export const DAY_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export async function loadData(base = "data/") {
-  const [model, calendars] = await Promise.all([
-    fetch(base + "model.json").then(r => { if (!r.ok) throw new Error("model.json " + r.status); return r.json(); }),
-    fetch(base + "calendars.json").then(r => { if (!r.ok) throw new Error("calendars.json " + r.status); return r.json(); }),
-  ]);
-  return prepare(model, calendars);
+  const get = f => fetch(base + f).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
+  const [model, calendars, responses] = await Promise.all([get("model.json"), get("calendars.json"), get("responses.json")]);
+  return prepare(model, calendars, responses);
 }
 
 // Turn raw JSON into lookup-friendly structures. Calendar events become minutes-of-day by weekday.
-export function prepare(model, calendars) {
+export function prepare(model, calendars, responses) {
   const hard = new Set(calendars.hard_categories);
   const people = calendars.people.map(p => ({
     id: p.id,
@@ -30,7 +28,7 @@ export function prepare(model, calendars) {
     })),
   }));
   const coef = Object.fromEntries(model.features.map(f => [f.name, f.coef]));
-  return { model, coef, calendars, people, byId: Object.fromEntries(people.map(p => [p.id, p])), hard };
+  return { model, coef, calendars, responses: responses.answers, people, byId: Object.fromEntries(people.map(p => [p.id, p])), hard };
 }
 
 export const toMin = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };

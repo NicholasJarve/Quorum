@@ -16,13 +16,14 @@ export const DEMO_EVENT = {
   ],
 };
 
-export function defaultState() {
+export function defaultState(D) {
   return {
     event: structuredClone(DEMO_EVENT),
     // Simulated: classmates have already connected their (simulated) calendars; "Me" has not yet.
     imported: { p1: false, p2: true, p3: true, p4: true, p5: true, p6: true, p7: true, p8: true },
     // Explicit answers: avail[personId][slotKey] = "yes" | "no". Missing = no answer (model decides).
-    avail: {},
+    // Classmates start with their simulated answers from data/responses.json; "Me" starts blank.
+    avail: structuredClone(D.responses),
     viewer: "p1",
     controls: {
       threshold: 0.8, mode: "single", k: 2, agg: "min",
@@ -31,8 +32,8 @@ export function defaultState() {
   };
 }
 
-export function loadState() {
-  const base = defaultState();
+export function loadState(D) {
+  const base = defaultState(D);
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return base;

@@ -164,6 +164,15 @@ def person_calendar(idx):
     return sorted(events, key=lambda e: e["start"])
 
 
+people_events = [person_calendar(i) for i in range(len(PEOPLE))]
+
+# Demo storyline (deliberate, not random): Jordan, a required attendee, lifts on Tuesday at noon,
+# the slot the rest of the group says yes to (see responses below). A soft conflict like this is
+# exactly what a binary free/busy grid gets wrong. It lets the "required ≥ threshold" constraint bind.
+STORY_PERSON, STORY_DAY, STORY_START, STORY_DUR = 1, 1, 12.0, 1.0
+add(people_events[STORY_PERSON], STORY_DAY, STORY_START, STORY_DUR, "Gym — lifting", "gym")
+people_events[STORY_PERSON].sort(key=lambda e: e["start"])
+
 calendars = {
     "simulated": True,
     "note": "SIMULATED template week (Mon 2026-12-14 to Sun 2026-12-20). The app applies it by weekday.",
@@ -171,9 +180,9 @@ calendars = {
     "seed": SEED,
     "hard_categories": sorted(HARD),
     "soft_categories": sorted(set(CATEGORIES) - HARD),
-    "people": [{"id": pid, "name": name, "events": person_calendar(i)} for i, (pid, name) in enumerate(PEOPLE)],
+    "people": [{"id": pid, "name": name, "events": people_events[i]} for i, (pid, name) in enumerate(PEOPLE)],
 }
-(OUT / "calendars.json").write_text(json.dumps(calendars, indent=1), encoding="utf-8")
+(OUT / "calendars.json").write_text(json.dumps(calendars, indent=1), encoding="utf-8", newline="\n")
 
 # ---------------------------------------------------------------- history.csv
 N = 2000
@@ -204,7 +213,7 @@ logit = (INTERCEPT
          + WEEKEND * rows["is_weekend"]
          + rows["person_id"].map(person_effect))
 rows["attended"] = (rng.random(N) < 1 / (1 + np.exp(-logit))).astype(int)
-rows.to_csv(OUT / "history.csv", index=False)
+rows.to_csv(OUT / "history.csv", index=False, lineterminator="\n")
 
 # true parameters, saved so train.py / the site can show recovered vs. true
 true_params = {
@@ -213,7 +222,47 @@ true_params = {
     "early_morning": EARLY_MORNING, "evening": EVENING, "late_evening": LATE_EVENING,
     "back_to_back": BACK_TO_BACK, "is_weekend": WEEKEND, "person_sd_not_modeled": PERSON_SD,
 }
-(OUT / "true_params.json").write_text(json.dumps(true_params, indent=1), encoding="utf-8")
+(OUT / "true_params.json").write_text(json.dumps(true_params, indent=1), encoding="utf-8", newline="\n")
+
+# ---------------------------------------------------------------- responses.json
+# Simulated answers from the 7 classmates for the demo event (Mon-Fri 2026-12-14..18, 8:00-21:00).
+# "Me" (p1) has not answered; that is the grader's job in the demo. Hard conflicts need no answer
+# (the app locks them). Answer rates:
+#   free slot:          45% "yes", 8% "no" (plans not on the calendar), rest unanswered
+#   soft-conflict slot: 15% "yes", 30% "no", rest unanswered
+# Answers are drawn per hour block (both half-hours get the same answer), the way people actually fill these in.
+# Storyline: every classmate except Jordan answers "yes" for Tuesday 12:00-13:00.
+RESP = {"free": (0.45, 0.08), "soft": (0.15, 0.30)}
+responses = {}
+for i, (pid, _) in enumerate(PEOPLE):
+    if pid == "p1":
+        continue
+    ans = {}
+    for day in range(5):
+        date = (WEEK_START + pd.Timedelta(days=day)).strftime("%Y-%m-%d")
+        for hour in range(8, 21):
+            u = rng.random()
+            for half in (0.0, 0.5):
+                t = hour + half
+                cats = [e["category"] for e in people_events[i]
+                        if e["day"] == day and overlaps([e], day, t, 0.5)]
+                if any(c in HARD for c in cats):
+                    continue
+                p_yes, p_no = RESP["soft" if cats else "free"]
+                key = f"{date}T{int(t):02d}:{int(half * 60):02d}"
+                if u < p_yes:
+                    ans[key] = "yes"
+                elif u < p_yes + p_no:
+                    ans[key] = "no"
+            if day == STORY_DAY and hour == int(STORY_START) and pid != PEOPLE[STORY_PERSON][0]:
+                for half in ("00", "30"):
+                    ans[f"{date}T12:{half}"] = "yes"
+    responses[pid] = ans
+(OUT / "responses.json").write_text(json.dumps({
+    "simulated": True,
+    "note": "SIMULATED availability answers from the 7 classmates for the demo event. Keys are 30-minute slot starts.",
+    "answers": responses}, indent=1), encoding="utf-8", newline="\n")
 
 print(f"calendars.json: {sum(len(p['events']) for p in calendars['people'])} events for {len(PEOPLE)} people")
+print(f"responses.json: {sum(len(a) for a in responses.values())} simulated answers from {len(responses)} classmates")
 print(f"history.csv: {len(rows)} rows, attendance rate {rows['attended'].mean():.3f}")
