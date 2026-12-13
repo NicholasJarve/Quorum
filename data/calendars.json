@@ -1,0 +1,1173 @@
+{
+ "simulated": true,
+ "note": "SIMULATED template week (Mon 2026-12-14 to Sun 2026-12-20). The app applies it by weekday.",
+ "week_start": "2026-12-14",
+ "seed": 301,
+ "hard_categories": [
+  "appointment",
+  "class",
+  "work"
+ ],
+ "soft_categories": [
+  "club meeting",
+  "gym",
+  "social",
+  "study"
+ ],
+ "people": [
+  {
+   "id": "p1",
+   "name": "Me",
+   "events": [
+    {
+     "title": "Gym \u2014 lifting",
+     "category": "gym",
+     "day": 0,
+     "start": "2026-12-14T18:00",
+     "end": "2026-12-14T19:30"
+    },
+    {
+     "title": "ACC 271 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T08:30",
+     "end": "2026-12-15T10:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T10:00",
+     "end": "2026-12-15T11:30"
+    },
+    {
+     "title": "STATS 250 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T13:00",
+     "end": "2026-12-15T14:30"
+    },
+    {
+     "title": "Dinner with friends",
+     "category": "social",
+     "day": 1,
+     "start": "2026-12-15T18:00",
+     "end": "2026-12-15T19:00"
+    },
+    {
+     "title": "STATS 250 Lab",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T15:00",
+     "end": "2026-12-16T16:00"
+    },
+    {
+     "title": "ACC 271 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T08:30",
+     "end": "2026-12-17T10:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T10:00",
+     "end": "2026-12-17T11:30"
+    },
+    {
+     "title": "STATS 250 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T13:00",
+     "end": "2026-12-17T14:30"
+    },
+    {
+     "title": "Case comp prep",
+     "category": "club meeting",
+     "day": 3,
+     "start": "2026-12-17T18:30",
+     "end": "2026-12-17T20:00"
+    },
+    {
+     "title": "Coffee catch-up",
+     "category": "social",
+     "day": 3,
+     "start": "2026-12-17T20:00",
+     "end": "2026-12-17T21:30"
+    },
+    {
+     "title": "Dentist",
+     "category": "appointment",
+     "day": 4,
+     "start": "2026-12-18T15:30",
+     "end": "2026-12-18T16:30"
+    },
+    {
+     "title": "Dinner with friends",
+     "category": "social",
+     "day": 4,
+     "start": "2026-12-18T18:00",
+     "end": "2026-12-18T21:00"
+    },
+    {
+     "title": "Group study \u2014 ACC 271",
+     "category": "study",
+     "day": 5,
+     "start": "2026-12-19T14:00",
+     "end": "2026-12-19T16:00"
+    },
+    {
+     "title": "Yoga class",
+     "category": "gym",
+     "day": 5,
+     "start": "2026-12-19T17:30",
+     "end": "2026-12-19T18:30"
+    },
+    {
+     "title": "Party on State St",
+     "category": "social",
+     "day": 5,
+     "start": "2026-12-19T19:00",
+     "end": "2026-12-19T21:00"
+    },
+    {
+     "title": "Group study \u2014 ACC 271",
+     "category": "study",
+     "day": 6,
+     "start": "2026-12-20T15:00",
+     "end": "2026-12-20T17:00"
+    },
+    {
+     "title": "Run on the Diag",
+     "category": "gym",
+     "day": 6,
+     "start": "2026-12-20T18:00",
+     "end": "2026-12-20T19:00"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "name": "Jordan",
+   "events": [
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 0,
+     "start": "2026-12-14T07:30",
+     "end": "2026-12-14T09:00"
+    },
+    {
+     "title": "SPANISH 232",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T12:00",
+     "end": "2026-12-14T13:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T14:00",
+     "end": "2026-12-14T15:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T10:00",
+     "end": "2026-12-15T11:30"
+    },
+    {
+     "title": "CLCIV 101 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T14:30",
+     "end": "2026-12-15T16:00"
+    },
+    {
+     "title": "Dinner with friends",
+     "category": "social",
+     "day": 1,
+     "start": "2026-12-15T18:00",
+     "end": "2026-12-15T19:00"
+    },
+    {
+     "title": "SPANISH 232",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T12:00",
+     "end": "2026-12-16T13:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T14:00",
+     "end": "2026-12-16T15:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T10:00",
+     "end": "2026-12-17T11:30"
+    },
+    {
+     "title": "CLCIV 101 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T14:30",
+     "end": "2026-12-17T16:00"
+    },
+    {
+     "title": "Shift \u2014 Ross caf\u00e9",
+     "category": "work",
+     "day": 3,
+     "start": "2026-12-17T16:00",
+     "end": "2026-12-17T18:00"
+    },
+    {
+     "title": "Case comp prep",
+     "category": "club meeting",
+     "day": 3,
+     "start": "2026-12-17T18:30",
+     "end": "2026-12-17T20:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 4,
+     "start": "2026-12-18T07:00",
+     "end": "2026-12-18T08:00"
+    },
+    {
+     "title": "SPANISH 232",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T12:00",
+     "end": "2026-12-18T13:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T14:00",
+     "end": "2026-12-18T15:00"
+    },
+    {
+     "title": "Reading for CLCIV",
+     "category": "study",
+     "day": 4,
+     "start": "2026-12-18T15:00",
+     "end": "2026-12-18T17:00"
+    },
+    {
+     "title": "Shift \u2014 Ross caf\u00e9",
+     "category": "work",
+     "day": 4,
+     "start": "2026-12-18T17:00",
+     "end": "2026-12-18T19:00"
+    },
+    {
+     "title": "Shift \u2014 Ross caf\u00e9",
+     "category": "work",
+     "day": 5,
+     "start": "2026-12-19T17:00",
+     "end": "2026-12-19T20:00"
+    },
+    {
+     "title": "Problem set grind (Shapiro)",
+     "category": "study",
+     "day": 5,
+     "start": "2026-12-19T20:00",
+     "end": "2026-12-19T22:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 6,
+     "start": "2026-12-20T07:30",
+     "end": "2026-12-20T08:30"
+    },
+    {
+     "title": "Coffee catch-up",
+     "category": "social",
+     "day": 6,
+     "start": "2026-12-20T21:00",
+     "end": "2026-12-20T23:00"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "name": "Priya",
+   "events": [
+    {
+     "title": "Intramural soccer",
+     "category": "club meeting",
+     "day": 0,
+     "start": "2026-12-14T21:00",
+     "end": "2026-12-14T22:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T10:00",
+     "end": "2026-12-15T11:30"
+    },
+    {
+     "title": "STATS 250 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T13:00",
+     "end": "2026-12-15T14:30"
+    },
+    {
+     "title": "CLCIV 101 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T14:30",
+     "end": "2026-12-15T16:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 1,
+     "start": "2026-12-15T17:00",
+     "end": "2026-12-15T18:00"
+    },
+    {
+     "title": "STATS 250 Lab",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T15:00",
+     "end": "2026-12-16T16:00"
+    },
+    {
+     "title": "Gym \u2014 lifting",
+     "category": "gym",
+     "day": 2,
+     "start": "2026-12-16T16:30",
+     "end": "2026-12-16T18:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T10:00",
+     "end": "2026-12-17T11:30"
+    },
+    {
+     "title": "STATS 250 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T13:00",
+     "end": "2026-12-17T14:30"
+    },
+    {
+     "title": "CLCIV 101 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T14:30",
+     "end": "2026-12-17T16:00"
+    },
+    {
+     "title": "Group study \u2014 ACC 271",
+     "category": "study",
+     "day": 3,
+     "start": "2026-12-17T16:00",
+     "end": "2026-12-17T18:00"
+    },
+    {
+     "title": "Reading for CLCIV",
+     "category": "study",
+     "day": 3,
+     "start": "2026-12-17T19:00",
+     "end": "2026-12-17T21:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 4,
+     "start": "2026-12-18T16:30",
+     "end": "2026-12-18T17:30"
+    },
+    {
+     "title": "Game night",
+     "category": "social",
+     "day": 4,
+     "start": "2026-12-18T21:00",
+     "end": "2026-12-18T22:30"
+    },
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 6,
+     "start": "2026-12-20T16:30",
+     "end": "2026-12-20T18:00"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "name": "Marcus",
+   "events": [
+    {
+     "title": "Gym \u2014 lifting",
+     "category": "gym",
+     "day": 0,
+     "start": "2026-12-14T07:00",
+     "end": "2026-12-14T08:30"
+    },
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T10:00",
+     "end": "2026-12-14T11:00"
+    },
+    {
+     "title": "ENVIRON 139 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T11:00",
+     "end": "2026-12-14T12:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T14:00",
+     "end": "2026-12-14T15:00"
+    },
+    {
+     "title": "Shift \u2014 Michigan Union front desk",
+     "category": "work",
+     "day": 0,
+     "start": "2026-12-14T16:00",
+     "end": "2026-12-14T18:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T10:00",
+     "end": "2026-12-15T11:30"
+    },
+    {
+     "title": "Office hours prep",
+     "category": "study",
+     "day": 1,
+     "start": "2026-12-15T15:00",
+     "end": "2026-12-15T17:00"
+    },
+    {
+     "title": "Case comp prep",
+     "category": "club meeting",
+     "day": 1,
+     "start": "2026-12-15T18:30",
+     "end": "2026-12-15T20:00"
+    },
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T10:00",
+     "end": "2026-12-16T11:00"
+    },
+    {
+     "title": "ENVIRON 139 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T11:00",
+     "end": "2026-12-16T12:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T14:00",
+     "end": "2026-12-16T15:00"
+    },
+    {
+     "title": "Problem set grind (Shapiro)",
+     "category": "study",
+     "day": 2,
+     "start": "2026-12-16T15:00",
+     "end": "2026-12-16T17:00"
+    },
+    {
+     "title": "Sustainability club meeting",
+     "category": "club meeting",
+     "day": 2,
+     "start": "2026-12-16T18:00",
+     "end": "2026-12-16T19:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 3,
+     "start": "2026-12-17T07:30",
+     "end": "2026-12-17T08:30"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T10:00",
+     "end": "2026-12-17T11:30"
+    },
+    {
+     "title": "Shift \u2014 Michigan Union front desk",
+     "category": "work",
+     "day": 3,
+     "start": "2026-12-17T12:00",
+     "end": "2026-12-17T15:30"
+    },
+    {
+     "title": "Gym \u2014 lifting",
+     "category": "gym",
+     "day": 4,
+     "start": "2026-12-18T07:30",
+     "end": "2026-12-18T09:00"
+    },
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T10:00",
+     "end": "2026-12-18T11:00"
+    },
+    {
+     "title": "ENVIRON 139 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T11:00",
+     "end": "2026-12-18T12:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T14:00",
+     "end": "2026-12-18T15:00"
+    },
+    {
+     "title": "Party on State St",
+     "category": "social",
+     "day": 4,
+     "start": "2026-12-18T20:00",
+     "end": "2026-12-18T22:00"
+    },
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 5,
+     "start": "2026-12-19T07:00",
+     "end": "2026-12-19T08:30"
+    },
+    {
+     "title": "Dinner with friends",
+     "category": "social",
+     "day": 6,
+     "start": "2026-12-20T19:00",
+     "end": "2026-12-20T22:00"
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "name": "Sofia",
+   "events": [
+    {
+     "title": "ECON 101 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T09:00",
+     "end": "2026-12-14T10:00"
+    },
+    {
+     "title": "Office hours prep",
+     "category": "study",
+     "day": 0,
+     "start": "2026-12-14T16:00",
+     "end": "2026-12-14T18:00"
+    },
+    {
+     "title": "Case comp prep",
+     "category": "club meeting",
+     "day": 0,
+     "start": "2026-12-14T18:30",
+     "end": "2026-12-14T20:00"
+    },
+    {
+     "title": "ACC 271 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T08:30",
+     "end": "2026-12-15T10:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T10:00",
+     "end": "2026-12-15T11:30"
+    },
+    {
+     "title": "CLCIV 101 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T14:30",
+     "end": "2026-12-15T16:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 2,
+     "start": "2026-12-16T07:30",
+     "end": "2026-12-16T08:30"
+    },
+    {
+     "title": "ECON 101 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T09:00",
+     "end": "2026-12-16T10:00"
+    },
+    {
+     "title": "Shift \u2014 Ross caf\u00e9",
+     "category": "work",
+     "day": 2,
+     "start": "2026-12-16T15:00",
+     "end": "2026-12-16T17:00"
+    },
+    {
+     "title": "Dinner with friends",
+     "category": "social",
+     "day": 2,
+     "start": "2026-12-16T18:00",
+     "end": "2026-12-16T19:00"
+    },
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 3,
+     "start": "2026-12-17T07:00",
+     "end": "2026-12-17T08:00"
+    },
+    {
+     "title": "ACC 271 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T08:30",
+     "end": "2026-12-17T10:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T10:00",
+     "end": "2026-12-17T11:30"
+    },
+    {
+     "title": "CLCIV 101 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T14:30",
+     "end": "2026-12-17T16:00"
+    },
+    {
+     "title": "Group study \u2014 ACC 271",
+     "category": "study",
+     "day": 3,
+     "start": "2026-12-17T16:00",
+     "end": "2026-12-17T18:00"
+    },
+    {
+     "title": "Coffee catch-up",
+     "category": "social",
+     "day": 3,
+     "start": "2026-12-17T20:00",
+     "end": "2026-12-17T22:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 4,
+     "start": "2026-12-18T07:00",
+     "end": "2026-12-18T08:30"
+    },
+    {
+     "title": "ECON 101 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T09:00",
+     "end": "2026-12-18T10:00"
+    },
+    {
+     "title": "Dinner with friends",
+     "category": "social",
+     "day": 4,
+     "start": "2026-12-18T18:00",
+     "end": "2026-12-18T20:00"
+    },
+    {
+     "title": "Yoga class",
+     "category": "gym",
+     "day": 5,
+     "start": "2026-12-19T07:30",
+     "end": "2026-12-19T08:30"
+    },
+    {
+     "title": "Group study \u2014 ACC 271",
+     "category": "study",
+     "day": 5,
+     "start": "2026-12-19T20:00",
+     "end": "2026-12-19T22:00"
+    },
+    {
+     "title": "Hockey game at Yost",
+     "category": "social",
+     "day": 6,
+     "start": "2026-12-20T18:00",
+     "end": "2026-12-20T21:00"
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "name": "Ethan",
+   "events": [
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T10:00",
+     "end": "2026-12-14T11:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T14:00",
+     "end": "2026-12-14T15:00"
+    },
+    {
+     "title": "180DC team meeting",
+     "category": "club meeting",
+     "day": 0,
+     "start": "2026-12-14T19:00",
+     "end": "2026-12-14T20:00"
+    },
+    {
+     "title": "Library study block",
+     "category": "study",
+     "day": 0,
+     "start": "2026-12-14T20:00",
+     "end": "2026-12-14T22:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T10:00",
+     "end": "2026-12-15T11:30"
+    },
+    {
+     "title": "Run on the Diag",
+     "category": "gym",
+     "day": 1,
+     "start": "2026-12-15T18:00",
+     "end": "2026-12-15T19:00"
+    },
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T10:00",
+     "end": "2026-12-16T11:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T14:00",
+     "end": "2026-12-16T15:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 2,
+     "start": "2026-12-16T17:30",
+     "end": "2026-12-16T19:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T10:00",
+     "end": "2026-12-17T11:30"
+    },
+    {
+     "title": "EECS 183 Lab",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T16:00",
+     "end": "2026-12-17T18:00"
+    },
+    {
+     "title": "Climbing wall",
+     "category": "gym",
+     "day": 3,
+     "start": "2026-12-17T18:00",
+     "end": "2026-12-17T19:00"
+    },
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T10:00",
+     "end": "2026-12-18T11:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T14:00",
+     "end": "2026-12-18T15:00"
+    },
+    {
+     "title": "Office hours prep",
+     "category": "study",
+     "day": 4,
+     "start": "2026-12-18T16:00",
+     "end": "2026-12-18T18:00"
+    },
+    {
+     "title": "Game night",
+     "category": "social",
+     "day": 4,
+     "start": "2026-12-18T20:00",
+     "end": "2026-12-18T23:00"
+    },
+    {
+     "title": "Office hours prep",
+     "category": "study",
+     "day": 5,
+     "start": "2026-12-19T15:00",
+     "end": "2026-12-19T17:00"
+    },
+    {
+     "title": "Coffee catch-up",
+     "category": "social",
+     "day": 5,
+     "start": "2026-12-19T20:00",
+     "end": "2026-12-19T22:00"
+    },
+    {
+     "title": "Game night",
+     "category": "social",
+     "day": 6,
+     "start": "2026-12-20T21:00",
+     "end": "2026-12-20T22:30"
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "name": "Aisha",
+   "events": [
+    {
+     "title": "Run on the Diag",
+     "category": "gym",
+     "day": 0,
+     "start": "2026-12-14T07:00",
+     "end": "2026-12-14T08:30"
+    },
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T10:00",
+     "end": "2026-12-14T11:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T14:00",
+     "end": "2026-12-14T15:00"
+    },
+    {
+     "title": "Shift \u2014 Ross caf\u00e9",
+     "category": "work",
+     "day": 0,
+     "start": "2026-12-14T15:00",
+     "end": "2026-12-14T17:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T10:00",
+     "end": "2026-12-15T11:30"
+    },
+    {
+     "title": "STATS 250 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T13:00",
+     "end": "2026-12-15T14:30"
+    },
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T10:00",
+     "end": "2026-12-16T11:00"
+    },
+    {
+     "title": "Shift \u2014 Ross caf\u00e9",
+     "category": "work",
+     "day": 2,
+     "start": "2026-12-16T12:00",
+     "end": "2026-12-16T14:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T14:00",
+     "end": "2026-12-16T15:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T10:00",
+     "end": "2026-12-17T11:30"
+    },
+    {
+     "title": "STATS 250 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T13:00",
+     "end": "2026-12-17T14:30"
+    },
+    {
+     "title": "Hockey game at Yost",
+     "category": "social",
+     "day": 3,
+     "start": "2026-12-17T19:00",
+     "end": "2026-12-17T20:30"
+    },
+    {
+     "title": "Intramural soccer",
+     "category": "club meeting",
+     "day": 3,
+     "start": "2026-12-17T21:00",
+     "end": "2026-12-17T22:00"
+    },
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 4,
+     "start": "2026-12-18T07:00",
+     "end": "2026-12-18T08:00"
+    },
+    {
+     "title": "MATH 115 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T10:00",
+     "end": "2026-12-18T11:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T14:00",
+     "end": "2026-12-18T15:00"
+    },
+    {
+     "title": "Shift \u2014 Ross caf\u00e9",
+     "category": "work",
+     "day": 5,
+     "start": "2026-12-19T17:00",
+     "end": "2026-12-19T19:00"
+    },
+    {
+     "title": "Group study \u2014 ACC 271",
+     "category": "study",
+     "day": 5,
+     "start": "2026-12-19T19:00",
+     "end": "2026-12-19T21:00"
+    },
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 6,
+     "start": "2026-12-20T07:00",
+     "end": "2026-12-20T08:00"
+    },
+    {
+     "title": "Game night",
+     "category": "social",
+     "day": 6,
+     "start": "2026-12-20T18:00",
+     "end": "2026-12-20T19:30"
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "name": "Liam",
+   "events": [
+    {
+     "title": "SPANISH 232",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T12:00",
+     "end": "2026-12-14T13:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 0,
+     "start": "2026-12-14T14:00",
+     "end": "2026-12-14T15:00"
+    },
+    {
+     "title": "180DC team meeting",
+     "category": "club meeting",
+     "day": 0,
+     "start": "2026-12-14T19:00",
+     "end": "2026-12-14T20:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 1,
+     "start": "2026-12-15T10:00",
+     "end": "2026-12-15T11:30"
+    },
+    {
+     "title": "Dinner with friends",
+     "category": "social",
+     "day": 1,
+     "start": "2026-12-15T18:00",
+     "end": "2026-12-15T19:00"
+    },
+    {
+     "title": "Intramural soccer",
+     "category": "club meeting",
+     "day": 1,
+     "start": "2026-12-15T21:00",
+     "end": "2026-12-15T22:00"
+    },
+    {
+     "title": "SPANISH 232",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T12:00",
+     "end": "2026-12-16T13:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T14:00",
+     "end": "2026-12-16T15:00"
+    },
+    {
+     "title": "STATS 250 Lab",
+     "category": "class",
+     "day": 2,
+     "start": "2026-12-16T15:00",
+     "end": "2026-12-16T16:00"
+    },
+    {
+     "title": "Run on the Diag",
+     "category": "gym",
+     "day": 2,
+     "start": "2026-12-16T18:00",
+     "end": "2026-12-16T19:00"
+    },
+    {
+     "title": "TO 301 Lecture",
+     "category": "class",
+     "day": 3,
+     "start": "2026-12-17T10:00",
+     "end": "2026-12-17T11:30"
+    },
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 3,
+     "start": "2026-12-17T17:30",
+     "end": "2026-12-17T19:00"
+    },
+    {
+     "title": "Party on State St",
+     "category": "social",
+     "day": 3,
+     "start": "2026-12-17T19:00",
+     "end": "2026-12-17T20:30"
+    },
+    {
+     "title": "SPANISH 232",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T12:00",
+     "end": "2026-12-18T13:00"
+    },
+    {
+     "title": "PSYCH 111 Lecture",
+     "category": "class",
+     "day": 4,
+     "start": "2026-12-18T14:00",
+     "end": "2026-12-18T15:00"
+    },
+    {
+     "title": "Party on State St",
+     "category": "social",
+     "day": 4,
+     "start": "2026-12-18T18:00",
+     "end": "2026-12-18T20:00"
+    },
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 5,
+     "start": "2026-12-19T16:30",
+     "end": "2026-12-19T17:30"
+    },
+    {
+     "title": "Reading for CLCIV",
+     "category": "study",
+     "day": 5,
+     "start": "2026-12-19T19:00",
+     "end": "2026-12-19T21:00"
+    },
+    {
+     "title": "Gym \u2014 legs day",
+     "category": "gym",
+     "day": 6,
+     "start": "2026-12-20T16:30",
+     "end": "2026-12-20T18:00"
+    },
+    {
+     "title": "Reading for CLCIV",
+     "category": "study",
+     "day": 6,
+     "start": "2026-12-20T19:00",
+     "end": "2026-12-20T21:00"
+    }
+   ]
+  }
+ ]
+}

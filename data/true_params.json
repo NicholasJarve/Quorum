@@ -1,0 +1,16 @@
+{
+ "intercept": 2.0,
+ "conflict_class": -5.0,
+ "conflict_work": -3.0,
+ "conflict_appointment": -2.5,
+ "conflict_club_meeting": -1.2,
+ "conflict_social": -1.0,
+ "conflict_gym": -0.8,
+ "conflict_study": -0.6,
+ "early_morning": -1.0,
+ "evening": -0.3,
+ "late_evening": -1.2,
+ "back_to_back": -0.4,
+ "is_weekend": -0.5,
+ "person_sd_not_modeled": 0.3
+}

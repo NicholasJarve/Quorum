@@ -1,0 +1,177 @@
+{
+ "simulated": true,
+ "model": "logistic regression (statsmodels Logit)",
+ "target": "attended (1 = person attended the meeting slot they were invited to)",
+ "intercept": 1.9303655134676598,
+ "baseline": "no conflict, slot starts 9:00-16:59, weekday, more than 15 min since previous commitment",
+ "features": [
+  {
+   "name": "conflict_class",
+   "description": "Slot overlaps a 'class' calendar event",
+   "coef": -4.300933451089842,
+   "std_err": 0.4048894002750816,
+   "p_value": 2.342293911509536e-26,
+   "ci_low": -5.094502093351023,
+   "ci_high": -3.50736480882866,
+   "odds_ratio": 0.013555899335517142,
+   "true_coef": -5.0
+  },
+  {
+   "name": "conflict_work",
+   "description": "Slot overlaps a 'work' calendar event",
+   "coef": -2.9159839518370547,
+   "std_err": 0.2850280993363438,
+   "p_value": 1.4474910166979205e-24,
+   "ci_low": -3.4746287611181934,
+   "ci_high": -2.357339142555916,
+   "odds_ratio": 0.05415072310757925,
+   "true_coef": -3.0
+  },
+  {
+   "name": "conflict_appointment",
+   "description": "Slot overlaps a 'appointment' calendar event",
+   "coef": -2.2297369228858708,
+   "std_err": 0.2933569131098646,
+   "p_value": 2.943855393550795e-14,
+   "ci_low": -2.8047059071970515,
+   "ci_high": -1.65476793857469,
+   "odds_ratio": 0.10755672212620634,
+   "true_coef": -2.5
+  },
+  {
+   "name": "conflict_club_meeting",
+   "description": "Slot overlaps a 'club meeting' calendar event",
+   "coef": -1.1042618577351142,
+   "std_err": 0.2345253214993215,
+   "p_value": 2.495495942804081e-06,
+   "ci_low": -1.5639230413364615,
+   "ci_high": -0.6446006741337669,
+   "odds_ratio": 0.3314554532457466,
+   "true_coef": -1.2
+  },
+  {
+   "name": "conflict_social",
+   "description": "Slot overlaps a 'social' calendar event",
+   "coef": -1.294536895533701,
+   "std_err": 0.22577054609800118,
+   "p_value": 9.816988034375369e-09,
+   "ci_low": -1.7370390346557234,
+   "ci_high": -0.8520347564116788,
+   "odds_ratio": 0.2740247370311166,
+   "true_coef": -1.0
+  },
+  {
+   "name": "conflict_gym",
+   "description": "Slot overlaps a 'gym' calendar event",
+   "coef": -0.6042847917663315,
+   "std_err": 0.20461418118221505,
+   "p_value": 0.003144075578202777,
+   "ci_low": -1.0053212176096262,
+   "ci_high": -0.2032483659230368,
+   "odds_ratio": 0.546465123263905,
+   "true_coef": -0.8
+  },
+  {
+   "name": "conflict_study",
+   "description": "Slot overlaps a 'study' calendar event",
+   "coef": -0.7137536150563205,
+   "std_err": 0.2119642553497973,
+   "p_value": 0.000758997806939207,
+   "ci_low": -1.1291959215517746,
+   "ci_high": -0.29831130856086635,
+   "odds_ratio": 0.48980221361091764,
+   "true_coef": -0.6
+  },
+  {
+   "name": "early_morning",
+   "description": "Slot starts before 9:00",
+   "coef": -1.0544833518230672,
+   "std_err": 0.24140570052890123,
+   "p_value": 1.2533422015685012e-05,
+   "ci_low": -1.5276298305223754,
+   "ci_high": -0.5813368731237589,
+   "odds_ratio": 0.34837236676768196,
+   "true_coef": -1.0
+  },
+  {
+   "name": "evening",
+   "description": "Slot starts 17:00-19:59",
+   "coef": -0.14731203115625838,
+   "std_err": 0.1618385491644764,
+   "p_value": 0.3626955944344895,
+   "ci_low": -0.46450975882884693,
+   "ci_high": 0.1698856965163302,
+   "odds_ratio": 0.8630246448206212,
+   "true_coef": -0.3
+  },
+  {
+   "name": "late_evening",
+   "description": "Slot starts 20:00 or later",
+   "coef": -0.9785750752975455,
+   "std_err": 0.1739822001284615,
+   "p_value": 1.8597055817402522e-08,
+   "ci_low": -1.31957392150037,
+   "ci_high": -0.637576229094721,
+   "odds_ratio": 0.37584627010607724,
+   "true_coef": -1.2
+  },
+  {
+   "name": "back_to_back",
+   "description": "Previous commitment ended 15 minutes or less before the slot",
+   "coef": -0.3294490573169069,
+   "std_err": 0.14106399988674553,
+   "p_value": 0.019519503737736765,
+   "ci_low": -0.6059294166100904,
+   "ci_high": -0.05296869802372339,
+   "odds_ratio": 0.7193199283328817,
+   "true_coef": -0.4
+  },
+  {
+   "name": "is_weekend",
+   "description": "Saturday or Sunday",
+   "coef": -0.6619252294447724,
+   "std_err": 0.1350789475002913,
+   "p_value": 9.569813116695569e-07,
+   "ci_low": -0.9266751016149202,
+   "ci_high": -0.39717535727462466,
+   "odds_ratio": 0.5158572343264739,
+   "true_coef": -0.5
+  }
+ ],
+ "encoding": {
+  "conflict_categories": [
+   "class",
+   "work",
+   "appointment",
+   "club meeting",
+   "social",
+   "gym",
+   "study"
+  ],
+  "hard_categories": [
+   "class",
+   "work",
+   "appointment"
+  ],
+  "early_morning_before_hour": 9,
+  "evening_from_hour": 17,
+  "late_evening_from_hour": 20,
+  "back_to_back_max_minutes": 15,
+  "weekend_days": [
+   5,
+   6
+  ],
+  "day_of_week": "0 = Monday",
+  "multiple_conflicts": "if a slot overlaps several events, use the one with the most negative coefficient"
+ },
+ "true_intercept": 2.0,
+ "metrics": {
+  "n_train": 1502,
+  "n_holdout": 498,
+  "holdout_accuracy": 0.748995983935743,
+  "holdout_auc": 0.8025885446626674,
+  "holdout_majority_baseline_accuracy": 0.5682730923694779,
+  "pseudo_r2_mcfadden": 0.220716296324443,
+  "train_attendance_rate": 0.6211717709720372
+ }
+}
