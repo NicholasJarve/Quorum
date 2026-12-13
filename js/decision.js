@@ -1,11 +1,12 @@
-// decision.js — decision under uncertainty for the top 3 candidate slots.
+// decision.js — decision under uncertainty: the IP pick vs. the two highest-expected-attendance alternatives.
+// Alternatives may break the required threshold; the penalty term prices that risk instead of forbidding it.
 //
 // Payoff(slot, scenario) = V · E[attendees] − Penalty · P(at least one required attendee missing)
 //   with the scenario's adjusted probabilities q'_i, E[attendees] = Σ_i q'_i,
 //   P(any required missing) = 1 − Π_{r required} q'_r  (attendance treated as independent across people).
 
 export const SOFT_FACTOR = 0.5;
-export const PESSIMISTIC_CUTOFF = 0.6;
+export const PESSIMISTIC_CUTOFF = 0.8;
 
 export const SCENARIOS = [
   { id: "pred", name: "As predicted", desc: "Everyone attends with the probability the model predicts." },

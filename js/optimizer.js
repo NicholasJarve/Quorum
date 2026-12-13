@@ -62,6 +62,7 @@ export function buildModel(cands, ev, { threshold: tau, mode, k }) {
 }
 
 export function solveIP(cands, ev, controls) {
+  if (!cands.length) return { feasible: false, objective: 0, chosen: [], k: 1, ms: 0, nVars: 0, nConstraints: 0, excluded: 0 };
   const lp = globalThis.solver;
   if (!lp) throw new Error("javascript-lp-solver did not load");
   const nDays = new Set(cands.map(c => c.date)).size;
