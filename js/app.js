@@ -1,12 +1,12 @@
 // app.js — bootstrap, routing, state changes and event handling.
-import { loadData, buildSlots, datesInRange, fmtDate, fmtTime } from "./data.js";
-import { predictAll, predictSlot } from "./predict.js";
-import { buildCandidates, solveIP, feasibleRanked } from "./optimizer.js";
-import { decisionTable } from "./decision.js";
-import { loadState, saveState, clearState, defaultState } from "./state.js";
-import { buildICS, downloadICS } from "./ics.js";
-import * as UI from "./ui.js";
-import { renderGuide } from "./guide.js";
+import { loadData, buildSlots, datesInRange, fmtDate, fmtTime } from "./data.js?v=202612131518";
+import { predictAll, predictSlot } from "./predict.js?v=202612131518";
+import { buildCandidates, solveIP, feasibleRanked } from "./optimizer.js?v=202612131518";
+import { decisionTable } from "./decision.js?v=202612131518";
+import { loadState, saveState, clearState, defaultState } from "./state.js?v=202612131518";
+import { buildICS, downloadICS } from "./ics.js?v=202612131518";
+import * as UI from "./ui.js?v=202612131518";
+import { renderGuide } from "./guide.js?v=202612131518";
 
 const PAGES = ["home", "create", "availability", "results", "guide", "method"];
 let D, state, ctx, devResult = null;
@@ -310,7 +310,7 @@ async function init() {
   wire();
   compute();
   if (new URLSearchParams(location.search).get("dev") === "1") {
-    const { runDevCheck } = await import("./devcheck.js");
+    const { runDevCheck } = await import("./devcheck.js?v=202612131518");
     devResult = runDevCheck(D);
   }
   render();

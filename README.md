@@ -44,6 +44,8 @@ Both scripts are seeded (seed 301), so reruns are identical. `train.py` also pri
 
 Alternative: drag the folder onto [Netlify Drop](https://app.netlify.com/drop).
 
+**After changing any site file**, run `python tools/bump_version.py` before committing. It stamps a new version on every file reference (`app.js?v=…`), so visitors' browsers never mix cached old files with new ones. GitHub Pages caches files for up to 10 minutes, and a mix can stop the app from starting.
+
 ## Repo layout
 
 ```
@@ -59,6 +61,7 @@ js/ui.js              page renderers
 js/guide.js           plain-English Guide tab (numbers computed live from the model)
 js/app.js             routing, events, live updates
 js/devcheck.js        ?dev=1 IP-vs-brute-force verification
+tools/bump_version.py cache-busting version stamp for all file references
 data/                 generated, simulated data + exported model
 model/                simulate.py, train.py, requirements.txt
 docs/technical_notes.md   draft technical notes for the write-up

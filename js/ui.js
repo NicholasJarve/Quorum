@@ -1,8 +1,8 @@
 // ui.js — page renderers. Every number shown comes from model.json, predict.js, optimizer.js or decision.js.
-import { DAY_NAMES, fmtDate, fmtTime, minToHHMM, datesInRange, parseDate } from "./data.js";
-import { YES_BOOST, reason } from "./predict.js";
-import { failsRequired } from "./optimizer.js";
-import { SCENARIOS, SOFT_FACTOR, PESSIMISTIC_CUTOFF } from "./decision.js";
+import { DAY_NAMES, fmtDate, fmtTime, minToHHMM, datesInRange, parseDate } from "./data.js?v=202612131518";
+import { YES_BOOST, reason } from "./predict.js?v=202612131518";
+import { failsRequired } from "./optimizer.js?v=202612131518";
+import { SCENARIOS, SOFT_FACTOR, PESSIMISTIC_CUTOFF } from "./decision.js?v=202612131518";
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const pct = p => `${Math.round(p * 100)}%`;

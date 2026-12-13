@@ -1,5 +1,5 @@
 // predict.js — P(attend) for every person × 30-minute slot, from model.json + calendar + explicit answers.
-import { SLOT_MIN } from "./data.js";
+import { SLOT_MIN } from "./data.js?v=202612131518";
 
 // Override rule (documented on the Methodology page):
 //   answered "no"  -> P = 0

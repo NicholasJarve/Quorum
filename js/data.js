@@ -4,8 +4,11 @@ export const SLOT_MIN = 30;
 export const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export const DAY_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
+// Cache-busting version stamped onto this file's URL by tools/bump_version.py; reused for the JSON data.
+const VERSION = new URL(import.meta.url).searchParams.get("v");
+
 export async function loadData(base = "data/") {
-  const get = f => fetch(base + f).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
+  const get = f => fetch(base + f + (VERSION ? `?v=${VERSION}` : "")).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
   const [model, calendars, responses] = await Promise.all([get("model.json"), get("calendars.json"), get("responses.json")]);
   return prepare(model, calendars, responses);
 }

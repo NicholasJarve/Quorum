@@ -1,9 +1,9 @@
 // guide.js — plain-English walkthrough of how Quorum's numbers are made. Every number is computed live
 // from model.json and the current event, so the guide always matches what the other pages show.
-import { YES_BOOST, reason } from "./predict.js";
-import { failsRequired } from "./optimizer.js";
-import { SCENARIOS } from "./decision.js";
-import { esc, pct, an, ofN, share, slotLabel } from "./ui.js";
+import { YES_BOOST, reason } from "./predict.js?v=202612131518";
+import { failsRequired } from "./optimizer.js?v=202612131518";
+import { SCENARIOS } from "./decision.js?v=202612131518";
+import { esc, pct, an, ofN, share, slotLabel } from "./ui.js?v=202612131518";
 
 const sig = z => 1 / (1 + Math.exp(-z));
 const SIM = `<span class="badge-sim">Simulated data</span>`;
