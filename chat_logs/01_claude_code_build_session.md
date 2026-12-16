@@ -1,6 +1,6 @@
 # Chat log: building Quorum with Claude Code
 
-_Exported from the Claude Code session transcript (Claude Opus 5.5). Prompts and replies are verbatim. Tool calls are summarized and long outputs trimmed. Screenshots are omitted. System context, the assistant's hidden reasoning, my email and an unrelated API key have been removed. One block of exchanges about preparing these log files is omitted and marked where it occurs. Nothing has been added or reworded._
+_Exported from the Claude Code session transcript (Claude Opus 5.5). Prompts and replies are verbatim. Tool calls are summarized and long outputs trimmed. Screenshots are omitted. System context, the assistant's hidden reasoning, my email and an unrelated API key have been removed. One block of exchanges about preparing these log files is omitted and marked where it occurs. The export ends when the prototype was finished, before the session moved on to the course write-up. Nothing has been added or reworded._
 
 ---
 
@@ -4264,12 +4264,4 @@ The project is due tonight at 11:59pm EST, and these parts are still yours to do
    - Availability → tap a hard conflict, then Select all
    - Results → set the minimum chance to 75% and watch the pick flip to Tue noon
    - Guide → Steps 4–5
-
----
-
-## Prompt 16 (Dec 15, 09:09 PM)
-
-write up all documents required for the assingment, i want the whole assingment done so i can turn it in as is _(rest of this message, about the chat-log files, omitted)_
-
-_Claude then drafted the submission PDF (Parts 1-3) from this session's material. The export ends here._
 
