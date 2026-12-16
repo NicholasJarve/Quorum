@@ -64,8 +64,9 @@ js/devcheck.js        ?dev=1 IP-vs-brute-force verification
 tools/bump_version.py cache-busting version stamp for all file references
 data/                 generated, simulated data + exported model
 model/                simulate.py, train.py, requirements.txt
-docs/technical_notes.md   draft technical notes for the write-up
-chat_logs/            exported AI conversations (added by the author)
+docs/technical_notes.md   technical notes
+docs/TO301_AI_Project_Quorum.pdf   course submission PDF
+chat_logs/            exported AI conversation + design decisions summary
 ```
 
 The only third-party code is `javascript-lp-solver@1.0.3`, loaded from cdn.jsdelivr.net.
@@ -76,4 +77,8 @@ No API keys, credentials or personal data are included. The app never contacts G
 
 ## chat_logs/
 
-Placeholder folder for the exported AI conversations used to build this project.
+The exported AI conversation used to build this project, plus a summary of the main design decisions. See `chat_logs/README.md`.
+
+## Submission
+
+`docs/TO301_AI_Project_Quorum.pdf`: the course submission (investor pitch, technical explanation, replication package).
